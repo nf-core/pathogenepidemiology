@@ -111,6 +111,27 @@ runs:
         DIAG_DIR="$RUNNER_TEMP/pathogenepidemiology-diagnostics"
         mkdir -p "$DIAG_DIR"
 
+        IMAGE="community.wave.seqera.io/library/bwa-mem3_samtools_htslib:c28a809633c294ed"
+        {
+          echo "CI runtime environment"
+          date -u
+          echo
+          echo "===== UNAME ====="
+          uname -a
+          echo
+          echo "===== LSCPU ====="
+          lscpu || true
+          echo
+          echo "===== CPU MODEL AND FLAGS ====="
+          grep -E 'model name|vendor_id|cpu family|model[[:space:]]*:|stepping|flags' /proc/cpuinfo | sort -u || true
+          echo
+          echo "===== DOCKER IMAGE DIGEST ====="
+          docker image inspect "$IMAGE" --format '{{json .RepoDigests}}' || true
+          echo
+          echo "===== TOOL VERSIONS IN CONTAINER ====="
+          docker run --rm "$IMAGE" sh -c 'bwa-mem3 version; samtools --version | head -n 2' || true
+        } > "$DIAG_DIR/ci-runtime-environment.txt" 2>&1
+
         if [ ! -d "$DIAG_ROOT" ]; then
           echo "nf-test work directory not found: $DIAG_ROOT"
           exit 0
@@ -148,6 +169,12 @@ runs:
           -name '.malaria-reference-index-checksums.txt' \
         \) -print0 > "$DIAG_DIR/files.txt"
 
+        while IFS= read -r -d '' file; do
+          if grep -q 'bwa-mem3' "$file"; then
+            printf '%s\0' "$file"
+          fi
+        done < <(find . -type f -name '.command.sh' -print0) >> "$DIAG_DIR/files.txt"
+
         if [ -s "$DIAG_DIR/files.txt" ]; then
           tar --null -czf "$DIAG_DIR/malaria-wgs-diagnostics.tar.gz" \
             -T "$DIAG_DIR/files.txt"
@@ -161,7 +188,9 @@ runs:
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       with:
         name: malaria-wgs-shard6-diagnostics
-        path: ${{ runner.temp }}/pathogenepidemiology-diagnostics/malaria-wgs-diagnostics.tar.gz
+        path: |
+          ${{ runner.temp }}/pathogenepidemiology-diagnostics/malaria-wgs-diagnostics.tar.gz
+          ${{ runner.temp }}/pathogenepidemiology-diagnostics/ci-runtime-environment.txt
         if-no-files-found: warn
         retention-days: 3
     - name: Clean up
