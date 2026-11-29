@@ -126,7 +126,9 @@ runs:
           grep -E 'model name|vendor_id|cpu family|model[[:space:]]*:|stepping|flags' /proc/cpuinfo | sort -u || true
           echo
           echo "===== DOCKER IMAGE DIGEST ====="
-          docker image inspect "$IMAGE" --format '{{json .RepoDigests}}' || true
+          FORMAT_LEFT='{'
+          FORMAT_RIGHT='}'
+          docker image inspect "$IMAGE" --format "${FORMAT_LEFT}${FORMAT_LEFT}json .RepoDigests${FORMAT_RIGHT}${FORMAT_RIGHT}" || true
           echo
           echo "===== TOOL VERSIONS IN CONTAINER ====="
           docker run --rm "$IMAGE" sh -c 'bwa-mem3 version; samtools --version | head -n 2' || true
