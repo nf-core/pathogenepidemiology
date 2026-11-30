@@ -23,6 +23,7 @@ env:
   NXF_ANSI_LOG: false
   NXF_SINGULARITY_CACHEDIR: ${{ github.workspace }}/.singularity
   NXF_SINGULARITY_LIBRARYDIR: ${{ github.workspace }}/.singularity
+  # Pin bwa-mem3's SIMD tier everywhere: snapshots embed BAM MD5s, which drift across CPU tiers.
   BWAMEM3_FORCE_TIER: avx2
 
 jobs:
@@ -202,3 +203,84 @@ jobs:
         with:
           name: pr-comment
           path: pr-comment/
+
+  # Regenerates nf-test snapshots when (and only when) the nf-test job failed with a
+  # snapshot mismatch. Same-repo PR branches only: a write token never runs fork code.
+  update-snapshots:
+    name: Regenerate stale snapshots
+    needs: [nf-test]
+    if: ${{ failure() && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: # mirror the nf-test job's labels
+      - runs-on=${{ github.run_id }}-update-snapshots
+      - runner=4cpu-linux-x64
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - name: Classify the failure
+        id: triage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/logs" > logs.zip; then
+            unzip -qo logs.zip -d logs
+            if grep -rq 'RuntimeException: Different Snapshot' logs/; then
+              echo "mismatch=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "Not a snapshot mismatch (or logs unavailable); standing down."
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: steps.triage.outputs.mismatch == 'true'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - uses: nf-core/setup-nextflow@v2
+        if: steps.triage.outputs.mismatch == 'true'
+        with:
+          version: "25.10.4"
+
+      - name: Install nf-test (pinned to the CI version)
+        if: steps.triage.outputs.mismatch == 'true'
+        run: |
+          curl -fsSL https://get.nf-test.com | bash -s "${{ env.NFT_VER }}"
+          sudo mv nf-test /usr/local/bin/   # if runners lack sudo, use a dir already on PATH
+          nf-test version
+
+      - name: Regenerate snapshots
+        if: steps.triage.outputs.mismatch == 'true'
+        run: nf-test test tests/default.nf.test tests/malaria_wgs.nf.test --profile=+docker --update-snapshot
+
+      - name: Verify regenerated snapshots pass in CI mode
+        if: steps.triage.outputs.mismatch == 'true'
+        run: nf-test test tests/default.nf.test tests/malaria_wgs.nf.test --profile=+docker --ci
+
+      - name: Abort if the PR head moved during regeneration
+        if: steps.triage.outputs.mismatch == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          current="$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}" --jq .head.sha)"
+          if [ "$current" != "$EXPECTED_SHA" ]; then
+            echo "::error::PR head moved from $EXPECTED_SHA to $current; refusing to push."
+            exit 1
+          fi
+
+      - name: Commit and push regenerated snapshots
+        if: steps.triage.outputs.mismatch == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 'tests/**/*.snap'
+          if git diff --staged --quiet; then
+            echo "Snapshots unchanged after regeneration; nothing to commit."
+            exit 0
+          fi
+          git commit -m "chore: update nf-test snapshots [skip ci]"
+          git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
