@@ -259,12 +259,12 @@ jobs:
           df -h /
           docker system prune -af --volumes || true
           docker builder prune -af || true
-          sudo rm -rf /opt/hostedtoolcache/* || true
           df -h /
 
       - name: Regenerate and verify snapshots (one test file at a time)
         if: steps.triage.outputs.mismatch == 'true'
         run: |
+          nextflow -version
           for f in tests/default.nf.test tests/malaria_wgs.nf.test; do
             nf-test test "$f" --profile=+docker --update-snapshot
             docker system prune -af --volumes
