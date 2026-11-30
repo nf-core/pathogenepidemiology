@@ -223,9 +223,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # A failed download must fail the step, not silently stand down.
-          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/logs" > logs.zip
-          unzip -qo logs.zip -d logs
+          # Any API failure must fail the step, not silently stand down.
+          jobs_json="$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs?per_page=100")" || {
+            echo "::error::Could not list jobs for run ${{ github.run_id }}."
+            exit 1
+          }
+          mapfile -t failed_jobs < <(jq -r '.jobs[] | select(.conclusion == "failure") | .id' <<< "$jobs_json")
+          if [ "${#failed_jobs[@]}" -eq 0 ]; then
+            echo "No failed jobs found in this run; standing down."
+            exit 0
+          fi
+          mkdir -p logs
+          for job in "${failed_jobs[@]}"; do
+            gh api "repos/${{ github.repository }}/actions/jobs/${job}/logs" > "logs/job-${job}.log"
+          done
           if grep -rq 'RuntimeException: Different Snapshot' logs/; then
             echo "mismatch=true" >> "$GITHUB_OUTPUT"
           else
