@@ -23,6 +23,7 @@ env:
   NXF_ANSI_LOG: false
   NXF_SINGULARITY_CACHEDIR: ${{ github.workspace }}/.singularity
   NXF_SINGULARITY_LIBRARYDIR: ${{ github.workspace }}/.singularity
+  BWAMEM3_FORCE_TIER: avx2
 
 jobs:
   nf-test-changes:
@@ -98,7 +99,6 @@ jobs:
           NFT_WORKDIR: ${{ env.NFT_WORKDIR }}
           NXF_VERSION: ${{ matrix.NXF_VER }}
           DIAGNOSTIC_CAPTURE: ${{ matrix.profile == 'docker' && matrix.NXF_VER == '25.10.4' && matrix.shard == '6' }}
-          BWAMEM3_FORCE_TIER: ${{ matrix.profile == 'docker' && matrix.NXF_VER == '25.10.4' && matrix.shard == '6' && 'avx2' || '' }}
         with:
           profile: ${{ matrix.profile }}
           shard: ${{ matrix.shard }}
