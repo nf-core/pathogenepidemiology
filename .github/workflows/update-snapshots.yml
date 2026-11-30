@@ -1,49 +1,138 @@
 name: Update nf-test snapshots
+
+# Listens for the nf-test workflow failing and regenerates snapshots ONLY when:
+#   1. the failure signature is a snapshot mismatch ("RuntimeException: Different Snapshot")
+#   2. the PR head branch lives in this repo (write tokens never run fork code)
+#   3. the regenerated snapshots pass again in --ci mode
+#   4. the PR head has not moved since regeneration started
+# Any other failure (real regressions, infra errors) is ignored: CI stays red
+# and a human has to look.
+
 on:
-  workflow_dispatch:
-    inputs:
-      branch:
-        description: "Branch to regenerate snapshots on"
-        required: true
-        type: string
-      tests:
-        description: "Test files (space-separated)"
-        required: true
-        default: "tests/default.nf.test tests/malaria_wgs.nf.test"
+  workflow_run:
+    workflows: ["Run nf-test"]
+    types: [completed]
+
+permissions: {}
 
 env:
   NFT_VER: "0.9.4"
   BWAMEM3_FORCE_TIER: avx2
 
 jobs:
+  triage:
+    name: Classify the nf-test failure
+    if: >
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+    outputs:
+      snapshot_mismatch: ${{ steps.logs.outputs.snapshot_mismatch }}
+      same_repo: ${{ steps.logs.outputs.same_repo }}
+      head_sha: ${{ github.event.workflow_run.head_sha }}
+      head_branch: ${{ github.event.workflow_run.head_branch }}
+      pr_number: ${{ github.event.workflow_run.pull_requests[0].number }}
+    steps:
+      - name: Inspect the failed run's logs
+        id: logs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+        run: |
+          if [ "$HEAD_REPO" = "$REPO" ]; then
+            echo "same_repo=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "same_repo=false" >> "$GITHUB_OUTPUT"
+          fi
+          gh api "repos/$REPO/actions/runs/$RUN_ID/logs" > run_logs.zip
+          unzip -qo run_logs.zip -d run_logs
+          if grep -rq 'RuntimeException: Different Snapshot' run_logs/; then
+            echo "snapshot_mismatch=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "snapshot_mismatch=false" >> "$GITHUB_OUTPUT"
+          fi
+
   update:
+    name: Regenerate and verify snapshots
+    needs: [triage]
+    if: needs.triage.outputs.snapshot_mismatch == 'true' && needs.triage.outputs.same_repo == 'true'
     runs-on: # mirror the labels from nf-test.yml
       - runs-on=${{ github.run_id }}-update-snapshots
       - runner=4cpu-linux-x64
+    timeout-minutes: 60
+    concurrency:
+      group: update-snapshots-pr-${{ needs.triage.outputs.pr_number }}
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.branch }}
+          ref: ${{ needs.triage.outputs.head_sha }}
+          persist-credentials: false
 
       - uses: nf-core/setup-nextflow@v2
         with:
           version: "25.10.4"
 
-      - name: Install nf-test (pinned to CI version)
+      - name: Install nf-test (pinned to the CI version)
         run: |
-          curl -fsSL https://get.nf-test.com | bash -s $NFT_VER
-          sudo mv nf-test /usr/local/bin/
+          curl -fsSL https://get.nf-test.com | bash -s "$NFT_VER"
+          sudo mv nf-test /usr/local/bin/   # if runners lack sudo, use a dir already on PATH
+          nf-test version
 
-      - name: Update snapshots
-        run: nf-test test ${{ inputs.tests }} --profile=+docker --update-snapshot
+      - name: Regenerate snapshots
+        run: nf-test test tests/default.nf.test tests/malaria_wgs.nf.test --profile=+docker --update-snapshot
 
-      - name: Commit and push
+      - name: Verify regenerated snapshots pass in CI mode
+        run: nf-test test tests/default.nf.test tests/malaria_wgs.nf.test --profile=+docker --ci
+
+      - name: Abort if the PR head moved during regeneration
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ needs.triage.outputs.pr_number }}
+          EXPECTED_SHA: ${{ needs.triage.outputs.head_sha }}
         run: |
+          current="$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)"
+          if [ "$current" != "$EXPECTED_SHA" ]; then
+            echo "::error::PR head moved from $EXPECTED_SHA to $current; refusing to push."
+            exit 1
+          fi
+
+      - name: Commit and push regenerated snapshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add 'tests/**/*.snap'
-          git diff --staged --quiet && echo "no snapshot changes" && exit 0
+          if git diff --staged --quiet; then
+            echo "Snapshots unchanged after regeneration; nothing to commit."
+            exit 0
+          fi
           git commit -m "chore: update nf-test snapshots [skip ci]"
-          git push
+          git push origin "HEAD:${{ needs.triage.outputs.head_branch }}"
+
+  comment-fork:
+    name: Advise manual update for fork PRs
+    needs: [triage]
+    if: needs.triage.outputs.snapshot_mismatch == 'true' && needs.triage.outputs.same_repo == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ needs.triage.outputs.pr_number }}
+        run: |
+          gh pr comment "$PR" --repo "$REPO" --body \
+            "CI detected a stale nf-test snapshot, but this PR comes from a fork, so snapshots are not auto-updated (write tokens never run fork code). A maintainer should regenerate them on a same-repo branch with nf-test 0.9.4, BWAMEM3_FORCE_TIER=avx2, \`--profile=+docker --update-snapshot\`, and push to this branch."
