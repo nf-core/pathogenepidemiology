@@ -215,6 +215,7 @@ jobs:
       - runner=4cpu-linux-x64
     timeout-minutes: 60
     permissions:
+      actions: read
       contents: write
     steps:
       - name: Classify the failure
