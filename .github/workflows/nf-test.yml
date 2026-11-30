@@ -223,7 +223,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Any API failure must fail the step, not silently stand down.
+          # The run-level log archive 404s while the run is still in progress
+          # (confirm-pass runs concurrently with this job), so fetch each
+          # failed job's log individually — those are available as soon as the
+          # job itself finishes. Any API failure must fail the step, not
+          # silently stand down.
           jobs_json="$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs?per_page=100")" || {
             echo "::error::Could not list jobs for run ${{ github.run_id }}."
             exit 1
@@ -235,7 +239,9 @@ jobs:
           fi
           mkdir -p logs
           for job in "${failed_jobs[@]}"; do
-            gh api "repos/${{ github.repository }}/actions/jobs/${job}/logs" > "logs/job-${job}.log"
+            # Raw job logs contain ANSI escapes (Nextflow colors); gh refuses to
+            # pipe them without this flag.
+            gh api --allow-escape-sequences "repos/${{ github.repository }}/actions/jobs/${job}/logs" > "logs/job-${job}.log"
           done
           if grep -rq 'RuntimeException: Different Snapshot' logs/; then
             echo "mismatch=true" >> "$GITHUB_OUTPUT"
@@ -244,18 +250,18 @@ jobs:
           fi
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        if: steps.triage.outputs.mismatch == 'true'
+        if: success() && steps.triage.outputs.mismatch == 'true'
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - uses: nf-core/setup-nextflow@v2
-        if: steps.triage.outputs.mismatch == 'true'
+        if: success() && steps.triage.outputs.mismatch == 'true'
         with:
           version: "25.10.4"
 
       - name: Install nf-test (pinned to the CI version)
-        if: steps.triage.outputs.mismatch == 'true'
+        if: success() && steps.triage.outputs.mismatch == 'true'
         run: |
           curl -fsSL https://get.nf-test.com | bash -s "${{ env.NFT_VER }}"
           sudo mv nf-test /usr/local/bin/   # if runners lack sudo, use a dir already on PATH
@@ -265,7 +271,7 @@ jobs:
       # instance's disk cannot hold all of them at once. Free space up front and
       # prune between phases so only one test file's images are on disk at a time.
       - name: Free disk space
-        if: steps.triage.outputs.mismatch == 'true'
+        if: success() && steps.triage.outputs.mismatch == 'true'
         run: |
           df -h /
           docker system prune -af --volumes || true
@@ -273,7 +279,7 @@ jobs:
           df -h /
 
       - name: Regenerate and verify snapshots (one test file at a time)
-        if: steps.triage.outputs.mismatch == 'true'
+        if: success() && steps.triage.outputs.mismatch == 'true'
         run: |
           nextflow -version
           for f in tests/default.nf.test tests/malaria_wgs.nf.test; do
@@ -286,7 +292,7 @@ jobs:
           done
 
       - name: Abort if the PR head moved during regeneration
-        if: steps.triage.outputs.mismatch == 'true'
+        if: success() && steps.triage.outputs.mismatch == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
@@ -298,7 +304,7 @@ jobs:
           fi
 
       - name: Commit and push regenerated snapshots
-        if: steps.triage.outputs.mismatch == 'true'
+        if: success() && steps.triage.outputs.mismatch == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
