@@ -1,0 +1,49 @@
+name: Update nf-test snapshots
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch to regenerate snapshots on"
+        required: true
+        type: string
+      tests:
+        description: "Test files (space-separated)"
+        required: true
+        default: "tests/default.nf.test tests/malaria_wgs.nf.test"
+
+env:
+  NFT_VER: "0.9.4"
+  BWAMEM3_FORCE_TIER: avx2
+
+jobs:
+  update:
+    runs-on: # mirror the labels from nf-test.yml
+      - runs-on=${{ github.run_id }}-update-snapshots
+      - runner=4cpu-linux-x64
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+
+      - uses: nf-core/setup-nextflow@v2
+        with:
+          version: "25.10.4"
+
+      - name: Install nf-test (pinned to CI version)
+        run: |
+          curl -fsSL https://get.nf-test.com | bash -s $NFT_VER
+          sudo mv nf-test /usr/local/bin/
+
+      - name: Update snapshots
+        run: nf-test test ${{ inputs.tests }} --profile=+docker --update-snapshot
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 'tests/**/*.snap'
+          git diff --staged --quiet && echo "no snapshot changes" && exit 0
+          git commit -m "chore: update nf-test snapshots [skip ci]"
+          git push
