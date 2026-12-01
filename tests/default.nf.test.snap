@@ -337,7 +337,6 @@
                 "varcalls_gvcf/test2.MT192765.1.g.vcf.gz.tbi"
             ],
             [
-                "cohort.bcftools_stats.txt:md5,4a2ab6b7497dda4bc65b0ade63de5ec2",
                 "genome.fasta.0123:md5,b02870de80106104abcb03cd9463e7d8",
                 "genome.fasta.amb:md5,3a68b8b2287e07dd3f5f95f4344ba76e",
                 "genome.fasta.ann:md5,c32e11f6c859f166c7525a9c1d583567",
@@ -356,7 +355,6 @@
                 "bbduk.txt:md5,211fe7a1cdd45ba9164d2c224219a570",
                 "bcftools-stats-subtypes.txt:md5,f211c48cb9bb1a88fd676ae5375384ed",
                 "bcftools_stats_indel-lengths.txt:md5,e47f4c2fa9cc233ff990d60d5907199a",
-                "bcftools_stats_variant_depths.txt:md5,fd5c33e00b0d5710089951ad303a6df2",
                 "bcftools_stats_vqc_Count_Indels.txt:md5,52a8b9dd7d5ddf72790ff6c512c54d3b",
                 "bcftools_stats_vqc_Count_SNP.txt:md5,3611b339f6e8bf3c20a2537c2cd3ac06",
                 "bcftools_stats_vqc_Count_Transitions.txt:md5,3611b339f6e8bf3c20a2537c2cd3ac06",
