@@ -22,3 +22,18 @@ trimmed/*.bbduk.log
 filtered/*.bbduk.log
 picard/*.pdf
 picard/*.txt
+
+# Volatile: bwa-mem3 emits records in thread-completion order — bytes differ every run
+# (content verified stable via sorted-record hash)
+aligned_s/*.bam
+aligned_s/*.bam.csi
+clean_bams/*.bam
+clean_bams/*.bam.bai
+
+# Volatile: gzip header embeds mtime — bytes differ on recompute, payload deterministic
+trimmed/*.fastq.gz
+filtered/*.fastq.gz
+
+# Volatile: embedded timestamps — proven to differ between two local runs
+iqtree/cohort.log
+iqtree/cohort.iqtree
