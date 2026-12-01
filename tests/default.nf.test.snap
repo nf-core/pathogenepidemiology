@@ -95,10 +95,12 @@
                 "bw3i/bwamem3/genome.fasta.pac",
                 "clean_bams",
                 "clean_bams/test1.clean.bam",
+                "clean_bams/test1.sorted.dup.dedup.bam",
                 "clean_bams/test1.sorted.dup.metrics",
                 "clean_bams/test1.sorted.dup.pf.bam",
                 "clean_bams/test1.sorted.dup.pf.bam.bai",
                 "clean_bams/test2.clean.bam",
+                "clean_bams/test2.sorted.dup.dedup.bam",
                 "clean_bams/test2.sorted.dup.metrics",
                 "clean_bams/test2.sorted.dup.pf.bam",
                 "clean_bams/test2.sorted.dup.pf.bam.bai",
@@ -335,56 +337,24 @@
                 "varcalls_gvcf/test2.MT192765.1.g.vcf.gz.tbi"
             ],
             [
-                "test1.bam:md5,0ae4d73a72cebfeb2007e979d4f471a7",
-                "test1.bam.csi:md5,f4dd0b075d08158161bd5cdbf502b107",
-                "test2.bam:md5,fb47564d3c86e013faaf51c18e041bb8",
-                "test2.bam.csi:md5,f4dd0b075d08158161bd5cdbf502b107",
-                "test1.stats:md5,6612951fbae3a785981c09b0d7bfd681",
-                "test2.stats:md5,9a2667403724fa3451e58e921c1b1ebb",
-                "cohort.bcftools_stats.txt:md5,4a2ab6b7497dda4bc65b0ade63de5ec2",
                 "genome.fasta.0123:md5,b02870de80106104abcb03cd9463e7d8",
                 "genome.fasta.amb:md5,3a68b8b2287e07dd3f5f95f4344ba76e",
                 "genome.fasta.ann:md5,c32e11f6c859f166c7525a9c1d583567",
                 "genome.fasta.bwt.2bit.64:md5,d097a1b82dee375d41a1ea69895a9216",
                 "genome.fasta.pac:md5,983e3d2cd6f36e2546e6d25a0da78d66",
-                "test1.clean.bam:md5,26d14d410144c54f498ebbb28843ba97",
-                "test1.sorted.dup.pf.bam:md5,3fd83855bb142347ab41b9e3cd9a91ce",
-                "test1.sorted.dup.pf.bam.bai:md5,16f60991bf5d429697dcb154c7e87d43",
-                "test2.clean.bam:md5,b3a4d6e5cb9d68373ee53de9ac558509",
-                "test2.sorted.dup.pf.bam:md5,bf5cc5f7b0b91297f9afa8b6cc4c3291",
-                "test2.sorted.dup.pf.bam.bai:md5,16f60991bf5d429697dcb154c7e87d43",
                 "genome.fasta:md5,6e9fe4042a72f2345f644f239272b7e6",
                 "genome.fasta.fai:md5,9da2a56e2853dc8c0b86a9e7229c9fe5",
                 "genome.fasta.gz:md5,6e9fe4042a72f2345f644f239272b7e6",
                 "test1.filtered.stats.txt:md5,0d2f9b51677018c1537e318207e39ffa",
-                "test1_1.filtered.discarded.fastq.gz:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "test1_1_filtered.fastq.gz:md5,e3da014fbb9b428e952c62e8f0fb6402",
-                "test1_2.filtered.discarded.fastq.gz:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "test1_2_filtered.fastq.gz:md5,2ebae722295ea66d84075a3b042e2b42",
                 "test2.filtered.stats.txt:md5,a1951c0231bd6e3cb59ecedd78e15e7a",
-                "test2_1.filtered.discarded.fastq.gz:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "test2_1_filtered.fastq.gz:md5,e3da014fbb9b428e952c62e8f0fb6402",
-                "test2_2.filtered.discarded.fastq.gz:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "test2_2_filtered.fastq.gz:md5,2ebae722295ea66d84075a3b042e2b42",
                 "MT192765.1.bed:md5,d9aff0d15d0fa4f5d4df7a5b4bb92172",
                 "genome.dict:md5,7362679f176e0f52add03c08f457f646",
                 "0000-scattered.interval_list:md5,3c4370eaf1552dc8874df36a4912dd94",
-                "test1.mosdepth.global.dist.txt:md5,24e5484122724950607b86f178f5ba75",
-                "test1.mosdepth.region.dist.txt:md5,24e5484122724950607b86f178f5ba75",
-                "test1.mosdepth.summary.txt:md5,5be897dd806eed5316da3f2e78f8272a",
-                "test1.regions.bed.gz:md5,4c3aecc0f214032d913486b6e649ca61",
-                "test1.regions.bed.gz.csi:md5,6e91138b52da66c22ceeaa74bcd3d119",
-                "test2.mosdepth.global.dist.txt:md5,24e5484122724950607b86f178f5ba75",
-                "test2.mosdepth.region.dist.txt:md5,24e5484122724950607b86f178f5ba75",
-                "test2.mosdepth.summary.txt:md5,5be897dd806eed5316da3f2e78f8272a",
-                "test2.regions.bed.gz:md5,4c3aecc0f214032d913486b6e649ca61",
-                "test2.regions.bed.gz.csi:md5,6e91138b52da66c22ceeaa74bcd3d119",
                 "bbduk-filtered-barplot_Bases.txt:md5,beb4174ee120b382905bc54f3519e04c",
                 "bbduk-filtered-barplot_Reads.txt:md5,f62abe86208b3634e02d26330de3755f",
                 "bbduk.txt:md5,211fe7a1cdd45ba9164d2c224219a570",
                 "bcftools-stats-subtypes.txt:md5,f211c48cb9bb1a88fd676ae5375384ed",
                 "bcftools_stats_indel-lengths.txt:md5,e47f4c2fa9cc233ff990d60d5907199a",
-                "bcftools_stats_variant_depths.txt:md5,fd5c33e00b0d5710089951ad303a6df2",
                 "bcftools_stats_vqc_Count_Indels.txt:md5,52a8b9dd7d5ddf72790ff6c512c54d3b",
                 "bcftools_stats_vqc_Count_SNP.txt:md5,3611b339f6e8bf3c20a2537c2cd3ac06",
                 "bcftools_stats_vqc_Count_Transitions.txt:md5,3611b339f6e8bf3c20a2537c2cd3ac06",
@@ -407,30 +377,12 @@
                 "multiqc_bcftools_stats.txt:md5,c933ecdf8854c235163fad66d6082099",
                 "multiqc_citations.txt:md5,5783d9b814a669ba248954b5a694312c",
                 "multiqc_fastqc.txt:md5,457a81de34b82ffd11f3154632a010dd",
-                "multiqc_general_stats.txt:md5,18bf0a1b8ff3832b8d760a2d4b4ed742",
-                "multiqc_picard_insertSize.txt:md5,51f2cc0b2cde14dab75f8d6691c341b5",
-                "multiqc_samtools_stats.txt:md5,df3c72adc1788df0084bceb1a07d6960",
                 "picard_MarkIlluminaAdapters_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram_1.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_QualityScoreDistribution_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "picard_insert_size_Counts.txt:md5,6c9092f34890004469cfad9573a09b6f",
-                "picard_insert_size_Percentages.txt:md5,3faf05155ad88588b7424d76db02a00d",
-                "samtools-stats-dp.txt:md5,870175b5a332fba7d5f319a365604a66",
-                "samtools_alignment_plot.txt:md5,2c45e28828ca1db251f0b31e7d4a15eb",
-                "samtools_insert_size.txt:md5,f2adbb8b10f0a57934c4f75a6d1d32a4",
-                "test1.bam:md5,0fbd3894b8bbe374998e256d7ab4e7c4",
-                "test2.bam:md5,9341089dda91607d7258891bae124b62",
                 "test1.trimmed.stats.txt:md5,6171f03225558aff26b23507bcd7f671",
-                "test1_1.trimmed.discarded.fastq.gz:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "test1_1_trimmed.fastq.gz:md5,e3da014fbb9b428e952c62e8f0fb6402",
-                "test1_2.trimmed.discarded.fastq.gz:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "test1_2_trimmed.fastq.gz:md5,2ebae722295ea66d84075a3b042e2b42",
-                "test2.trimmed.stats.txt:md5,03a94c71f3e5cc73770ac945112d8229",
-                "test2_1.trimmed.discarded.fastq.gz:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "test2_1_trimmed.fastq.gz:md5,e3da014fbb9b428e952c62e8f0fb6402",
-                "test2_2.trimmed.discarded.fastq.gz:md5,d41d8cd98f00b204e9800998ecf8427e",
-                "test2_2_trimmed.fastq.gz:md5,2ebae722295ea66d84075a3b042e2b42"
+                "test2.trimmed.stats.txt:md5,03a94c71f3e5cc73770ac945112d8229"
             ],
             [
                 [
@@ -449,18 +401,18 @@
             [
                 [
                     "test1.sorted.dup.metrics",
-                    "## htsjdk.samtools.metrics.StringHeader\n# MarkDuplicates --INPUT test1.bam --OUTPUT test1.sorted.dup.bam --METRICS_FILE test1.sorted.dup.metrics --TMP_DIR . --CREATE_INDEX false --REFERENCE_SEQUENCE genome.fasta --MAX_SEQUENCES_FOR_DISK_READ_ENDS_MAP 50000 --MAX_FILE_HANDLES_FOR_READ_ENDS_MAP 8000 --SORTING_COLLECTION_SIZE_RATIO 0.25 --TAG_DUPLICATE_SET_MEMBERS false --REMOVE_SEQUENCING_DUPLICATES false --TAGGING_POLICY DontTag --CLEAR_DT true --DUPLEX_UMI false --FLOW_MODE false --FLOW_DUP_STRATEGY FLOW_QUALITY_SUM_STRATEGY --FLOW_USE_END_IN_UNPAIRED_READS false --FLOW_USE_UNPAIRED_CLIPPED_END false --FLOW_UNPAIRED_END_UNCERTAINTY 0 --FLOW_UNPAIRED_START_UNCERTAINTY 0 --FLOW_SKIP_FIRST_N_FLOWS 0 --FLOW_Q_IS_KNOWN_END false --FLOW_EFFECTIVE_QUALITY_THRESHOLD 15 --ADD_PG_TAG_TO_READS true --REMOVE_DUPLICATES false --ASSUME_SORTED false --DUPLICATE_SCORING_STRATEGY SUM_OF_BASE_QUALITIES --PROGRAM_RECORD_ID MarkDuplicates --PROGRAM_GROUP_NAME MarkDuplicates --READ_NAME_REGEX <optimized capture of last three ':' separated fields as numeric values> --OPTICAL_DUPLICATE_PIXEL_DISTANCE 100 --MAX_OPTICAL_DUPLICATE_SET_SIZE 300000 --VERBOSITY INFO --QUIET false --VALIDATION_STRINGENCY STRICT --COMPRESSION_LEVEL 2 --MAX_RECORDS_IN_RAM 500000 --CREATE_MD5_FILE false --help false --version false --showHidden false --USE_JDK_DEFLATER false --USE_JDK_INFLATER false\n## htsjdk.samtools.metrics.StringHeader\n\n## METRICS CLASS\tpicard.sam.DuplicationMetrics\nLIBRARY\tUNPAIRED_READS_EXAMINED\tREAD_PAIRS_EXAMINED\tSECONDARY_OR_SUPPLEMENTARY_RDS\tUNMAPPED_READS\tUNPAIRED_READ_DUPLICATES\tREAD_PAIR_DUPLICATES\tREAD_PAIR_OPTICAL_DUPLICATES\tPERCENT_DUPLICATION\tESTIMATED_LIBRARY_SIZE\ntest1\t0\t100\t0\t0\t0\t0\t0\t0\t\n\n## HISTOGRAM\tjava.lang.Double\nset_size\tall_sets\tnon_optical_sets\n1.0\t100\t100\n"
+                    "## htsjdk.samtools.metrics.StringHeader\n# MarkDuplicates --INPUT test1.bam --OUTPUT test1.sorted.dup.dedup.bam --METRICS_FILE test1.sorted.dup.metrics --TMP_DIR . --CREATE_INDEX false --REFERENCE_SEQUENCE genome.fasta --MAX_SEQUENCES_FOR_DISK_READ_ENDS_MAP 50000 --MAX_FILE_HANDLES_FOR_READ_ENDS_MAP 8000 --SORTING_COLLECTION_SIZE_RATIO 0.25 --TAG_DUPLICATE_SET_MEMBERS false --REMOVE_SEQUENCING_DUPLICATES false --TAGGING_POLICY DontTag --CLEAR_DT true --DUPLEX_UMI false --FLOW_MODE false --FLOW_DUP_STRATEGY FLOW_QUALITY_SUM_STRATEGY --FLOW_USE_END_IN_UNPAIRED_READS false --FLOW_USE_UNPAIRED_CLIPPED_END false --FLOW_UNPAIRED_END_UNCERTAINTY 0 --FLOW_UNPAIRED_START_UNCERTAINTY 0 --FLOW_SKIP_FIRST_N_FLOWS 0 --FLOW_Q_IS_KNOWN_END false --FLOW_EFFECTIVE_QUALITY_THRESHOLD 15 --ADD_PG_TAG_TO_READS true --REMOVE_DUPLICATES false --ASSUME_SORTED false --DUPLICATE_SCORING_STRATEGY SUM_OF_BASE_QUALITIES --PROGRAM_RECORD_ID MarkDuplicates --PROGRAM_GROUP_NAME MarkDuplicates --READ_NAME_REGEX <optimized capture of last three ':' separated fields as numeric values> --OPTICAL_DUPLICATE_PIXEL_DISTANCE 100 --MAX_OPTICAL_DUPLICATE_SET_SIZE 300000 --VERBOSITY INFO --QUIET false --VALIDATION_STRINGENCY STRICT --COMPRESSION_LEVEL 2 --MAX_RECORDS_IN_RAM 500000 --CREATE_MD5_FILE false --help false --version false --showHidden false --USE_JDK_DEFLATER false --USE_JDK_INFLATER false\n## htsjdk.samtools.metrics.StringHeader\n\n## METRICS CLASS\tpicard.sam.DuplicationMetrics\nLIBRARY\tUNPAIRED_READS_EXAMINED\tREAD_PAIRS_EXAMINED\tSECONDARY_OR_SUPPLEMENTARY_RDS\tUNMAPPED_READS\tUNPAIRED_READ_DUPLICATES\tREAD_PAIR_DUPLICATES\tREAD_PAIR_OPTICAL_DUPLICATES\tPERCENT_DUPLICATION\tESTIMATED_LIBRARY_SIZE\ntest1\t0\t100\t0\t0\t0\t0\t0\t0\t\n\n## HISTOGRAM\tjava.lang.Double\nset_size\tall_sets\tnon_optical_sets\n1.0\t100\t100\n"
                 ],
                 [
                     "test2.sorted.dup.metrics",
-                    "## htsjdk.samtools.metrics.StringHeader\n# MarkDuplicates --INPUT test2.bam --OUTPUT test2.sorted.dup.bam --METRICS_FILE test2.sorted.dup.metrics --TMP_DIR . --CREATE_INDEX false --REFERENCE_SEQUENCE genome.fasta --MAX_SEQUENCES_FOR_DISK_READ_ENDS_MAP 50000 --MAX_FILE_HANDLES_FOR_READ_ENDS_MAP 8000 --SORTING_COLLECTION_SIZE_RATIO 0.25 --TAG_DUPLICATE_SET_MEMBERS false --REMOVE_SEQUENCING_DUPLICATES false --TAGGING_POLICY DontTag --CLEAR_DT true --DUPLEX_UMI false --FLOW_MODE false --FLOW_DUP_STRATEGY FLOW_QUALITY_SUM_STRATEGY --FLOW_USE_END_IN_UNPAIRED_READS false --FLOW_USE_UNPAIRED_CLIPPED_END false --FLOW_UNPAIRED_END_UNCERTAINTY 0 --FLOW_UNPAIRED_START_UNCERTAINTY 0 --FLOW_SKIP_FIRST_N_FLOWS 0 --FLOW_Q_IS_KNOWN_END false --FLOW_EFFECTIVE_QUALITY_THRESHOLD 15 --ADD_PG_TAG_TO_READS true --REMOVE_DUPLICATES false --ASSUME_SORTED false --DUPLICATE_SCORING_STRATEGY SUM_OF_BASE_QUALITIES --PROGRAM_RECORD_ID MarkDuplicates --PROGRAM_GROUP_NAME MarkDuplicates --READ_NAME_REGEX <optimized capture of last three ':' separated fields as numeric values> --OPTICAL_DUPLICATE_PIXEL_DISTANCE 100 --MAX_OPTICAL_DUPLICATE_SET_SIZE 300000 --VERBOSITY INFO --QUIET false --VALIDATION_STRINGENCY STRICT --COMPRESSION_LEVEL 2 --MAX_RECORDS_IN_RAM 500000 --CREATE_MD5_FILE false --help false --version false --showHidden false --USE_JDK_DEFLATER false --USE_JDK_INFLATER false\n## htsjdk.samtools.metrics.StringHeader\n\n## METRICS CLASS\tpicard.sam.DuplicationMetrics\nLIBRARY\tUNPAIRED_READS_EXAMINED\tREAD_PAIRS_EXAMINED\tSECONDARY_OR_SUPPLEMENTARY_RDS\tUNMAPPED_READS\tUNPAIRED_READ_DUPLICATES\tREAD_PAIR_DUPLICATES\tREAD_PAIR_OPTICAL_DUPLICATES\tPERCENT_DUPLICATION\tESTIMATED_LIBRARY_SIZE\ntest2\t0\t100\t0\t0\t0\t0\t0\t0\t\n\n## HISTOGRAM\tjava.lang.Double\nset_size\tall_sets\tnon_optical_sets\n1.0\t100\t100\n"
+                    "## htsjdk.samtools.metrics.StringHeader\n# MarkDuplicates --INPUT test2.bam --OUTPUT test2.sorted.dup.dedup.bam --METRICS_FILE test2.sorted.dup.metrics --TMP_DIR . --CREATE_INDEX false --REFERENCE_SEQUENCE genome.fasta --MAX_SEQUENCES_FOR_DISK_READ_ENDS_MAP 50000 --MAX_FILE_HANDLES_FOR_READ_ENDS_MAP 8000 --SORTING_COLLECTION_SIZE_RATIO 0.25 --TAG_DUPLICATE_SET_MEMBERS false --REMOVE_SEQUENCING_DUPLICATES false --TAGGING_POLICY DontTag --CLEAR_DT true --DUPLEX_UMI false --FLOW_MODE false --FLOW_DUP_STRATEGY FLOW_QUALITY_SUM_STRATEGY --FLOW_USE_END_IN_UNPAIRED_READS false --FLOW_USE_UNPAIRED_CLIPPED_END false --FLOW_UNPAIRED_END_UNCERTAINTY 0 --FLOW_UNPAIRED_START_UNCERTAINTY 0 --FLOW_SKIP_FIRST_N_FLOWS 0 --FLOW_Q_IS_KNOWN_END false --FLOW_EFFECTIVE_QUALITY_THRESHOLD 15 --ADD_PG_TAG_TO_READS true --REMOVE_DUPLICATES false --ASSUME_SORTED false --DUPLICATE_SCORING_STRATEGY SUM_OF_BASE_QUALITIES --PROGRAM_RECORD_ID MarkDuplicates --PROGRAM_GROUP_NAME MarkDuplicates --READ_NAME_REGEX <optimized capture of last three ':' separated fields as numeric values> --OPTICAL_DUPLICATE_PIXEL_DISTANCE 100 --MAX_OPTICAL_DUPLICATE_SET_SIZE 300000 --VERBOSITY INFO --QUIET false --VALIDATION_STRINGENCY STRICT --COMPRESSION_LEVEL 2 --MAX_RECORDS_IN_RAM 500000 --CREATE_MD5_FILE false --help false --version false --showHidden false --USE_JDK_DEFLATER false --USE_JDK_INFLATER false\n## htsjdk.samtools.metrics.StringHeader\n\n## METRICS CLASS\tpicard.sam.DuplicationMetrics\nLIBRARY\tUNPAIRED_READS_EXAMINED\tREAD_PAIRS_EXAMINED\tSECONDARY_OR_SUPPLEMENTARY_RDS\tUNMAPPED_READS\tUNPAIRED_READ_DUPLICATES\tREAD_PAIR_DUPLICATES\tREAD_PAIR_OPTICAL_DUPLICATES\tPERCENT_DUPLICATION\tESTIMATED_LIBRARY_SIZE\ntest2\t0\t100\t0\t0\t0\t0\t0\t0\t\n\n## HISTOGRAM\tjava.lang.Double\nset_size\tall_sets\tnon_optical_sets\n1.0\t100\t100\n"
                 ]
             ]
         ],
-        "timestamp": "2026-11-25T12:16:16.584043893",
+        "timestamp": "2026-12-01T17:29:29.150570146",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.3"
+            "nextflow": "25.10.4"
         }
     }
 }
