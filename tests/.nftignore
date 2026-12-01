@@ -50,6 +50,7 @@ multiqc/multiqc_data/samtools_insert_size.txt
 multiqc/multiqc_data/picard_insert_size_Counts.txt
 multiqc/multiqc_data/picard_insert_size_Percentages.txt
 # Volatile: bgzf-mt block layout -> byte index floats; VCF content stable (nft-vcf)
-varcalls/cohort.bcf.gz.csi# Volatile: DP-histogram sections redraw with duplicate-flag order — core variant counts stay gated
+varcalls/cohort.bcf.gz.csi
+# Volatile: DP-histogram sections redraw with duplicate-flag order — core variant counts stay gated
 bcftools/cohort.bcftools_stats.txt
 multiqc/multiqc_data/bcftools_stats_variant_depths.txt
