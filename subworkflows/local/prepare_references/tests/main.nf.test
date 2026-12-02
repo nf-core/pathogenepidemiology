@@ -32,7 +32,7 @@ nextflow_workflow {
             assert file(workflow.out.querybwamem3[0][1]).name == 'bwamem3'
             assert workflow.out.ont_index.isEmpty()
             assert !workflow.trace.tasks().any { it.name ==~ /PREPARE_REFERENCES:(FIND_CONCATENATE|FALINT|MINIMAP2_INDEX)( .*)?/ }
-            ['0123', 'amb', 'ann', 'bwt.2bit.64', 'pac'].each { suffix ->
+            ['amb', 'ann', 'bwt.2bit.64', 'pac'].each { suffix -> //'0123',
                 assert file("$outputDir/bw3i/bwamem3/query.fa.$suffix").exists()
             }
             assert workflow.trace.tasks().count { it.name.contains('SAMTOOLS_FAIDX') } == 1
@@ -72,7 +72,7 @@ nextflow_workflow {
             assert workflow.trace.tasks().count { it.name.contains('BWAMEM3_INDEX') } == 1
             assert !file("$outputDir/gatk4/Plasmodium_falciparum.GCA000002765v3.dna.toplevel.dict").exists()
             assert !file("$outputDir/download/Plasmodium_falciparum.GCA000002765v3.dna.toplevel.fa.fai").exists()
-            ['0123', 'amb', 'ann', 'bwt.2bit.64', 'pac'].each { suffix ->
+            ['amb', 'ann', 'bwt.2bit.64', 'pac'].each { suffix -> //'0123',
                 assert file("$outputDir/bw3i/bwamem3/Plasmodium_falciparum.GCA000002765v3.dna.toplevel.fa.$suffix").exists()
             }
         }

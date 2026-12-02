@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: gatk_moi
+description: Call short-read variants with a GATK4 chain (CleanSam, sort, mark duplicates, HaplotypeCaller, GenomicsDBImport, GenotypeGVCFs), apply two-pass VQSR with a size gate that bypasses recalibration for small cohort VCFs, and collect coverage and insert-size metrics. Refactored from Niare et al.
+keywords:
+  - gatk4
+  - variant-calling
+  - vqsr
+  - haplotypecaller
+  - genomicsdb
+  - duplicates
+  - coverage
+components:
+  - gatk4/cleansam
+  - picard/sortsam
+  - gatk4/markduplicates/custom
+  - mosdepth
+  - picard/collectinsertsizemetrics
+  - gatk4/haplotypecaller
+  - gatk4/genomicsdbimport
+  - gatk4/genotypegvcfs
+  - gatk4/variantrecalibrator
+  - gatk4/applyvqsr
+  - bcftools/concat
+input:
+  - ch_aligned_s:
+      description: "Aligned short-read BAMs per sample. Structure: [ val(meta), path(bam) ]"
+  - ch_queryfasta:
+      description: "Reference FASTA, shared by every sample. Structure: [ val(meta), path(fasta) ]"
+  - ch_queryfai:
+      description: "Reference FASTA index accompanying the query FASTA. Structure: [ val(meta), path(fai) ]"
+  - ch_querydict:
+      description: "Reference sequence dictionary accompanying the query FASTA. Structure: [ val(meta), path(dict) ]"
+  - ch_vqsr_resource:
+      description: "Known-variant resource VCF(s) for VQSR training (e.g. a strains panel). Structure: [ val(meta), path(vcf) ]"
+  - ch_vqsr_resource_tbi:
+      description: "Tabix index for the VQSR resource VCF(s). Structure: [ val(meta), path(tbi) ]"
+  - ch_core_bed:
+      description: "BED file of core genome regions used for duplicate marking and coverage. Value channel."
+  - ch_intervals:
+      description: "Per-contig interval files used to scatter HaplotypeCaller and group GVCFs for GenomicsDBImport. Structure: [ val(meta), path(interval) ]"
+output:
+  - varcalls_s:
+      description: "Concatenated cohort VCF with index, recalibrated where the raw VCF passed the size gate. Structure: [ val(meta), path(vcf), path(tbi) ]"
+  - insert_size_metrics:
+      description: "Picard insert-size metrics per sample. Structure: [ val(meta), path(metrics) ]"
+  - mosdepth_summary:
+      description: "Mosdepth coverage summary per sample. Structure: [ val(meta), path(txt) ]"
+  - mosdepth_global:
+      description: "Mosdepth global cumulative coverage distribution per sample. Structure: [ val(meta), path(txt) ]"
+authors: []

@@ -7,67 +7,67 @@
                 "nf-core": {
                     "bbmap/bbduk": {
                         "branch": "master",
-                        "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+                        "git_sha": "b48d43c39d161e41f0f8e279306d02e1ffe6435d",
                         "installed_by": ["modules"]
                     },
                     "bcftools/concat": {
                         "branch": "master",
-                        "git_sha": "feef37435aea56816adf4b3bde1fc76aac327a8d",
+                        "git_sha": "b489eb2587cb508cc9eef65c53f04f7419b5f6d9",
                         "installed_by": ["modules"]
                     },
                     "bcftools/consensus": {
                         "branch": "master",
-                        "git_sha": "1ac491b65ad1485da7a9e82e95c3b21e75337885",
+                        "git_sha": "b489eb2587cb508cc9eef65c53f04f7419b5f6d9",
                         "installed_by": ["modules"]
                     },
                     "bcftools/stats": {
                         "branch": "master",
-                        "git_sha": "feef37435aea56816adf4b3bde1fc76aac327a8d",
+                        "git_sha": "b489eb2587cb508cc9eef65c53f04f7419b5f6d9",
                         "installed_by": ["modules"]
                     },
                     "bcftools/view": {
                         "branch": "master",
-                        "git_sha": "feef37435aea56816adf4b3bde1fc76aac327a8d",
+                        "git_sha": "b489eb2587cb508cc9eef65c53f04f7419b5f6d9",
                         "installed_by": ["modules"]
                     },
                     "bwamem3/index": {
                         "branch": "master",
-                        "git_sha": "cab334f632708de2679161f713dd969bfa491a25",
+                        "git_sha": "eaaf8f5b5ba8109409de9d5a8240f58a6002bd41",
                         "installed_by": ["modules"]
                     },
                     "bwamem3/mem": {
                         "branch": "master",
-                        "git_sha": "cab334f632708de2679161f713dd969bfa491a25",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
                         "installed_by": ["modules"]
                     },
                     "deepvariant/callvariants": {
                         "branch": "master",
-                        "git_sha": "6e35088c79c7cf8fe69a83f8fe4264ec18d2b787",
+                        "git_sha": "5e1c0d5dbc2cf5fd234c292210c2c36be62face5",
                         "installed_by": ["deepvariant"]
                     },
                     "deepvariant/makeexamples": {
                         "branch": "master",
-                        "git_sha": "6e35088c79c7cf8fe69a83f8fe4264ec18d2b787",
+                        "git_sha": "5e1c0d5dbc2cf5fd234c292210c2c36be62face5",
                         "installed_by": ["deepvariant"]
                     },
                     "deepvariant/postprocessvariants": {
                         "branch": "master",
-                        "git_sha": "6e35088c79c7cf8fe69a83f8fe4264ec18d2b787",
+                        "git_sha": "80372a8afdb84c59d8634eaa4afa19ea4c6acc3d",
                         "installed_by": ["deepvariant"]
                     },
                     "deepvariant/rundeepvariant": {
                         "branch": "master",
-                        "git_sha": "6e35088c79c7cf8fe69a83f8fe4264ec18d2b787",
+                        "git_sha": "5e1c0d5dbc2cf5fd234c292210c2c36be62face5",
                         "installed_by": ["modules"]
                     },
                     "falint": {
                         "branch": "master",
-                        "git_sha": "9aa0460e0ce33941b967f16289f53e84fa1ac810",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "fastqc": {
                         "branch": "master",
-                        "git_sha": "18eb358065b06f2d3419e37383b002fe7db3da02",
+                        "git_sha": "f3a7fb3aca1320fcd5e607c36c8c3a4133f2680b",
                         "installed_by": ["modules"]
                     },
                     "filtlong": {
@@ -77,142 +77,142 @@
                     },
                     "find/concatenate": {
                         "branch": "master",
-                        "git_sha": "9aa0460e0ce33941b967f16289f53e84fa1ac810",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "gatk4/applyvqsr": {
                         "branch": "master",
-                        "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+                        "git_sha": "3ecf9eb9ab27caca69736d3d411a60d53c3383e1",
                         "installed_by": ["modules"]
                     },
                     "gatk4/cleansam": {
                         "branch": "master",
-                        "git_sha": "d5de7a949aa84689f4098c958f05733a6c3804f5",
+                        "git_sha": "3ecf9eb9ab27caca69736d3d411a60d53c3383e1",
                         "installed_by": ["modules"]
                     },
                     "gatk4/createsequencedictionary": {
                         "branch": "master",
-                        "git_sha": "d5de7a949aa84689f4098c958f05733a6c3804f5",
+                        "git_sha": "3ecf9eb9ab27caca69736d3d411a60d53c3383e1",
                         "installed_by": ["modules"]
                     },
                     "gatk4/genomicsdbimport": {
                         "branch": "master",
-                        "git_sha": "d5de7a949aa84689f4098c958f05733a6c3804f5",
+                        "git_sha": "ab771f1da1b7c3b4fde356f82ed20d01c95fd1c5",
                         "installed_by": ["modules"]
                     },
                     "gatk4/genotypegvcfs": {
                         "branch": "master",
-                        "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+                        "git_sha": "ab771f1da1b7c3b4fde356f82ed20d01c95fd1c5",
                         "installed_by": ["modules"]
                     },
                     "gatk4/haplotypecaller": {
                         "branch": "master",
-                        "git_sha": "7abcc95130dd0388f696002a99adeb59eca54471",
+                        "git_sha": "a727b680a30724b24ae4d346c9f95ee37a1691f1",
                         "installed_by": ["modules"]
                     },
                     "gatk4/intervallisttobed": {
                         "branch": "master",
-                        "git_sha": "7cdf77024900a466c05f34620e2e415b8c5acf25",
+                        "git_sha": "3ecf9eb9ab27caca69736d3d411a60d53c3383e1",
                         "installed_by": ["modules"]
                     },
                     "gatk4/markduplicates": {
                         "branch": "master",
-                        "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
                         "installed_by": ["modules"]
                     },
                     "gatk4/splitintervals": {
                         "branch": "master",
-                        "git_sha": "7cdf77024900a466c05f34620e2e415b8c5acf25",
+                        "git_sha": "3ecf9eb9ab27caca69736d3d411a60d53c3383e1",
                         "installed_by": ["modules"]
                     },
                     "gatk4/variantrecalibrator": {
                         "branch": "master",
-                        "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+                        "git_sha": "3ecf9eb9ab27caca69736d3d411a60d53c3383e1",
                         "installed_by": ["modules"]
                     },
                     "gunzip": {
                         "branch": "master",
-                        "git_sha": "0902eac3012baaf4f9ab6513c8c55acc9353c96c",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "iqtree": {
                         "branch": "master",
-                        "git_sha": "fb60d28393f3c278daecbd276e7d8cd502689a8b",
+                        "git_sha": "470454ce39c7d3ea191c0e195894653bc4a782ba",
                         "installed_by": ["modules"]
                     },
                     "mafft/align": {
                         "branch": "master",
-                        "git_sha": "e3307865b7a10f4bc458189a494a05c0ca9da52e",
+                        "git_sha": "d06ef576fbf8440246d420b7d0d4eb291b6ef034",
                         "installed_by": ["modules"]
                     },
                     "minimap2/align": {
                         "branch": "master",
-                        "git_sha": "135d883a43b1a2324b4112cd270cf22e20835533",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "minimap2/index": {
                         "branch": "master",
-                        "git_sha": "135d883a43b1a2324b4112cd270cf22e20835533",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "mosdepth": {
                         "branch": "master",
-                        "git_sha": "999b9db1d6b8bdc591e1168e183f4cc87d6606f9",
+                        "git_sha": "4bb3a64846ec51065b2b275b813ce27f8afae10c",
                         "installed_by": ["modules"]
                     },
                     "multiqc": {
                         "branch": "master",
-                        "git_sha": "98403d15b0e50edae1f3fec5eae5e24982f1fade",
+                        "git_sha": "868791e991feaaeff234b79f7910b6b442627529",
                         "installed_by": ["modules"]
                     },
                     "nanoplot": {
                         "branch": "master",
-                        "git_sha": "574ad1868a466e73d0f5ef8c139a260fbf2d8b9c",
+                        "git_sha": "9ab17d6c0c6cda0bb4ed8a1ee15173209eb4f881",
                         "installed_by": ["modules"]
                     },
                     "picard/collectinsertsizemetrics": {
                         "branch": "master",
-                        "git_sha": "fe08122c3dc2f2d7890daba06f6c90e570ef01de",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "picard/createsequencedictionary": {
                         "branch": "master",
-                        "git_sha": "fe08122c3dc2f2d7890daba06f6c90e570ef01de",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "picard/sortsam": {
                         "branch": "master",
-                        "git_sha": "fe08122c3dc2f2d7890daba06f6c90e570ef01de",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     },
                     "samtools/faidx": {
                         "branch": "master",
-                        "git_sha": "9339809fcb90af8a8b7051e6cd914894d5c52002",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
                         "installed_by": ["modules"]
                     },
                     "samtools/index": {
                         "branch": "master",
-                        "git_sha": "9339809fcb90af8a8b7051e6cd914894d5c52002",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
                         "installed_by": ["modules"]
                     },
                     "samtools/stats": {
                         "branch": "master",
-                        "git_sha": "9339809fcb90af8a8b7051e6cd914894d5c52002",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
                         "installed_by": ["modules"]
                     },
                     "samtools/view": {
                         "branch": "master",
-                        "git_sha": "9aa0460e0ce33941b967f16289f53e84fa1ac810",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
                         "installed_by": ["modules"]
                     },
                     "untar": {
                         "branch": "master",
-                        "git_sha": "6d46786420b4d7bc88eba026eb389c0c5535d120",
+                        "git_sha": "44cf6baa3e6e0bf21b0d947642eb90df9e90c40a",
                         "installed_by": ["modules"]
                     },
                     "wget": {
                         "branch": "master",
-                        "git_sha": "8dfb9868efd0e39f27ae0fed1ed204dc8f0b2a13",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
                         "installed_by": ["modules"]
                     }
                 }
@@ -221,7 +221,7 @@
                 "nf-core": {
                     "deepvariant": {
                         "branch": "master",
-                        "git_sha": "6e35088c79c7cf8fe69a83f8fe4264ec18d2b787",
+                        "git_sha": "80372a8afdb84c59d8634eaa4afa19ea4c6acc3d",
                         "installed_by": ["subworkflows"]
                     },
                     "utils_nextflow_pipeline": {

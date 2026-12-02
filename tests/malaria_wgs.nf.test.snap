@@ -9,20 +9,20 @@
                     "bbmap": 39.18
                 },
                 "BCFTOOLS_CONCAT": {
-                    "bcftools": "1.23.1"
+                    "bcftools": 1.25
                 },
                 "BCFTOOLS_CONSENSUS": {
-                    "bcftools": "1.23.1"
+                    "bcftools": 1.25
                 },
                 "BCFTOOLS_STATS": {
-                    "bcftools": "1.23.1"
+                    "bcftools": 1.25
                 },
                 "BWAMEM3_INDEX": {
-                    "bwamem3": "0.3.0"
+                    "bwamem3": "0.18.0"
                 },
                 "BWAMEM3_MEM": {
-                    "bwamem3": "0.3.0",
-                    "samtools": "1.23.1"
+                    "bwamem3": "0.18.0",
+                    "samtools": 1.25
                 },
                 "DOWNLOAD_QUERYFASTA": {
                     "wget": "1.21.4"
@@ -40,10 +40,10 @@
                     "gatk4": "4.7.0.0"
                 },
                 "GATK4_GENOTYPEGVCFS": {
-                    "gatk4": "4.6.2.0"
+                    "gatk4": "4.7.0.0"
                 },
                 "GATK4_HAPLOTYPECALLER": {
-                    "gatk4": "4.6.2.0"
+                    "gatk4": "4.7.0.0"
                 },
                 "GATK4_INTERVALLISTTOBED": {
                     "gatk4": "4.7.0.0"
@@ -73,27 +73,16 @@
                     "picard": "3.5.0"
                 },
                 "SAMTOOLS_FAIDX": {
-                    "samtools": 1.24
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_STATS_BM3": {
-                    "samtools": 1.24
+                    "samtools": 1.25
                 },
                 "Workflow": {
                     "nf-core/pathogenepidemiology": "v0.1.0dev"
                 }
             },
             [
-                "aligned_s",
-                "aligned_s/ERR10375861.bam",
-                "aligned_s/ERR10375861.bam.csi",
-                "aligned_s/ERR10375871.bam",
-                "aligned_s/ERR10375871.bam.csi",
-                "aligned_s/ERR10375886.bam",
-                "aligned_s/ERR10375886.bam.csi",
-                "aligned_stats",
-                "aligned_stats/ERR10375861.stats",
-                "aligned_stats/ERR10375871.stats",
-                "aligned_stats/ERR10375886.stats",
                 "bcftools",
                 "bcftools/ERR10375861.fa",
                 "bcftools/ERR10375871.fa",
@@ -101,27 +90,14 @@
                 "bcftools/cohort.bcftools_stats.txt",
                 "bw3i",
                 "bw3i/bwamem3",
-                "bw3i/bwamem3/Pf3D7_chr1.fa.0123",
                 "bw3i/bwamem3/Pf3D7_chr1.fa.amb",
                 "bw3i/bwamem3/Pf3D7_chr1.fa.ann",
                 "bw3i/bwamem3/Pf3D7_chr1.fa.bwt.2bit.64",
                 "bw3i/bwamem3/Pf3D7_chr1.fa.pac",
                 "clean_bams",
-                "clean_bams/ERR10375861.clean.bam",
-                "clean_bams/ERR10375861.sorted.dup.dedup.bam",
                 "clean_bams/ERR10375861.sorted.dup.metrics",
-                "clean_bams/ERR10375861.sorted.dup.pf.bam",
-                "clean_bams/ERR10375861.sorted.dup.pf.bam.bai",
-                "clean_bams/ERR10375871.clean.bam",
-                "clean_bams/ERR10375871.sorted.dup.dedup.bam",
                 "clean_bams/ERR10375871.sorted.dup.metrics",
-                "clean_bams/ERR10375871.sorted.dup.pf.bam",
-                "clean_bams/ERR10375871.sorted.dup.pf.bam.bai",
-                "clean_bams/ERR10375886.clean.bam",
-                "clean_bams/ERR10375886.sorted.dup.dedup.bam",
                 "clean_bams/ERR10375886.sorted.dup.metrics",
-                "clean_bams/ERR10375886.sorted.dup.pf.bam",
-                "clean_bams/ERR10375886.sorted.dup.pf.bam.bai",
                 "concatenate",
                 "concatenate/cohort.concatenated.fas",
                 "download",
@@ -141,52 +117,19 @@
                 "fastqc/ERR10375886_2_fastqc.html",
                 "fastqc/ERR10375886_2_fastqc.zip",
                 "filtered",
-                "filtered/ERR10375861.filtered.bbduk.log",
                 "filtered/ERR10375861.filtered.stats.txt",
-                "filtered/ERR10375861_1.filtered.discarded.fastq.gz",
-                "filtered/ERR10375861_1_filtered.fastq.gz",
-                "filtered/ERR10375861_2.filtered.discarded.fastq.gz",
-                "filtered/ERR10375861_2_filtered.fastq.gz",
-                "filtered/ERR10375871.filtered.bbduk.log",
                 "filtered/ERR10375871.filtered.stats.txt",
-                "filtered/ERR10375871_1.filtered.discarded.fastq.gz",
-                "filtered/ERR10375871_1_filtered.fastq.gz",
-                "filtered/ERR10375871_2.filtered.discarded.fastq.gz",
-                "filtered/ERR10375871_2_filtered.fastq.gz",
-                "filtered/ERR10375886.filtered.bbduk.log",
                 "filtered/ERR10375886.filtered.stats.txt",
-                "filtered/ERR10375886_1.filtered.discarded.fastq.gz",
-                "filtered/ERR10375886_1_filtered.fastq.gz",
-                "filtered/ERR10375886_2.filtered.discarded.fastq.gz",
-                "filtered/ERR10375886_2_filtered.fastq.gz",
                 "gatk4",
                 "gatk4/Pf3D7_01_v3.bed",
                 "gatk4/Pf3D7_chr1.dict",
                 "gatk4/intervals",
                 "gatk4/intervals/0000-scattered.interval_list",
                 "iqtree",
-                "iqtree/cohort.iqtree",
-                "iqtree/cohort.log",
                 "iqtree/cohort.mldist",
                 "iqtree/cohort.treefile",
                 "mafft",
                 "mafft/contig_000001.fas",
-                "mosdepth",
-                "mosdepth/ERR10375861.mosdepth.global.dist.txt",
-                "mosdepth/ERR10375861.mosdepth.region.dist.txt",
-                "mosdepth/ERR10375861.mosdepth.summary.txt",
-                "mosdepth/ERR10375861.regions.bed.gz",
-                "mosdepth/ERR10375861.regions.bed.gz.csi",
-                "mosdepth/ERR10375871.mosdepth.global.dist.txt",
-                "mosdepth/ERR10375871.mosdepth.region.dist.txt",
-                "mosdepth/ERR10375871.mosdepth.summary.txt",
-                "mosdepth/ERR10375871.regions.bed.gz",
-                "mosdepth/ERR10375871.regions.bed.gz.csi",
-                "mosdepth/ERR10375886.mosdepth.global.dist.txt",
-                "mosdepth/ERR10375886.mosdepth.region.dist.txt",
-                "mosdepth/ERR10375886.mosdepth.summary.txt",
-                "mosdepth/ERR10375886.regions.bed.gz",
-                "mosdepth/ERR10375886.regions.bed.gz.csi",
                 "multiqc",
                 "multiqc/multiqc_data",
                 "multiqc/multiqc_data/bbduk-filtered-barplot_Bases.txt",
@@ -340,40 +283,15 @@
                 "multiqc/multiqc_plots/svg/samtools_alignment_plot-pct.svg",
                 "multiqc/multiqc_plots/svg/samtools_insert_size.svg",
                 "multiqc/multiqc_report.html",
-                "picard",
-                "picard/ERR10375861.bam",
-                "picard/ERR10375861.pdf",
-                "picard/ERR10375861.txt",
-                "picard/ERR10375871.bam",
-                "picard/ERR10375871.pdf",
-                "picard/ERR10375871.txt",
-                "picard/ERR10375886.bam",
-                "picard/ERR10375886.pdf",
-                "picard/ERR10375886.txt",
                 "pipeline_info",
                 "pipeline_info/nf_core_pathogenepidemiology_software_mqc_versions.yml",
                 "split",
                 "split/contigs",
                 "split/contigs/contig_000001.fa",
                 "trimmed",
-                "trimmed/ERR10375861.trimmed.bbduk.log",
                 "trimmed/ERR10375861.trimmed.stats.txt",
-                "trimmed/ERR10375861_1.trimmed.discarded.fastq.gz",
-                "trimmed/ERR10375861_1_trimmed.fastq.gz",
-                "trimmed/ERR10375861_2.trimmed.discarded.fastq.gz",
-                "trimmed/ERR10375861_2_trimmed.fastq.gz",
-                "trimmed/ERR10375871.trimmed.bbduk.log",
                 "trimmed/ERR10375871.trimmed.stats.txt",
-                "trimmed/ERR10375871_1.trimmed.discarded.fastq.gz",
-                "trimmed/ERR10375871_1_trimmed.fastq.gz",
-                "trimmed/ERR10375871_2.trimmed.discarded.fastq.gz",
-                "trimmed/ERR10375871_2_trimmed.fastq.gz",
-                "trimmed/ERR10375886.trimmed.bbduk.log",
                 "trimmed/ERR10375886.trimmed.stats.txt",
-                "trimmed/ERR10375886_1.trimmed.discarded.fastq.gz",
-                "trimmed/ERR10375886_1_trimmed.fastq.gz",
-                "trimmed/ERR10375886_2.trimmed.discarded.fastq.gz",
-                "trimmed/ERR10375886_2_trimmed.fastq.gz",
                 "varcalls",
                 "varcalls/cohort.bcf.gz",
                 "varcalls/cohort.bcf.gz.csi",
@@ -392,10 +310,9 @@
                 "ERR10375861.fa:md5,703b94f406ea64050d6a5bc158bbca9f",
                 "ERR10375871.fa:md5,703b94f406ea64050d6a5bc158bbca9f",
                 "ERR10375886.fa:md5,204ed38d34b31f38a449d3e5f0494bf6",
-                "Pf3D7_chr1.fa.0123:md5,1535ddcc8cdcacc24b07199678bd33e7",
                 "Pf3D7_chr1.fa.amb:md5,e30b2171dea837746c80cae62d3f62d2",
                 "Pf3D7_chr1.fa.ann:md5,bcf203b0ca4fcfd31eae52d2906e580e",
-                "Pf3D7_chr1.fa.bwt.2bit.64:md5,9cdc8afd9c73bc15f2f008d61ecd646e",
+                "Pf3D7_chr1.fa.bwt.2bit.64:md5,97bed137cf1eaa928458ed791f5c077f",
                 "Pf3D7_chr1.fa.pac:md5,ff42562d639b2cd57021cfff86f705f1",
                 "cohort.concatenated.fas:md5,caa11f3f59a4cd71d613cf712f495dab",
                 "Pf3D7_chr1.fa:md5,703b94f406ea64050d6a5bc158bbca9f",
@@ -446,7 +363,7 @@
                 "ERR10375886.trimmed.stats.txt:md5,57cf53c9286bf3bd3eb4e56c78a6a163"
             ]
         ],
-        "timestamp": "2026-12-01T19:16:29.817311337",
+        "timestamp": "2026-12-02T14:22:11.864484669",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"

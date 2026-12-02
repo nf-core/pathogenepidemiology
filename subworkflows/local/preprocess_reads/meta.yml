@@ -8,7 +8,7 @@ keywords:
   - filtering
 components:
   - fastqc
-  - bbduk_custom
+  - bbduk/custom
   - nanoplot
   - filtlong
 input:

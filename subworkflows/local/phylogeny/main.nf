@@ -29,7 +29,7 @@ workflow PHYLOGENY {
 
     ch_reference_fai_path = ch_reference_fai
         .map { _meta, fai -> fai }
-        .first()
+        //.first()
 
     split_s = SPLIT_CONSENSUS_CONTIGS(
         ch_consensus_cohort.combine(ch_reference_fai_path)

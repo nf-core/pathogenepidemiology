@@ -102,7 +102,7 @@ workflow PATHOGENEPIDEMIOLOGY {
         MINIMAP2_ALIGN.out.bam.map { meta, bam -> [meta, bam, []] },
         [[:], [], []],
         [[:], []],
-        PREPARE_INTERVALS.out.core_bed.map { bed -> [[id: 'parasite_core'], bed] }.first(),
+        PREPARE_INTERVALS.out.core_bed.map { bed -> [[id: 'parasite_core'], bed] }, //.first() removed since this was a val
         'bai',
     )
 
@@ -128,6 +128,7 @@ workflow PATHOGENEPIDEMIOLOGY {
         bwamem3_index,
         ch_queryfasta,
         true, // sort the bam for gatk
+        "bai"
     )
 
     // BWA-MEM3 stats input
