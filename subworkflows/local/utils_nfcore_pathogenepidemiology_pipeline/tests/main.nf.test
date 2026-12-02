@@ -1,0 +1,350 @@
+nextflow_workflow {
+    name 'Validate and resolve samplesheet metadata before ingestion'
+    script '../main.nf'
+    workflow 'PIPELINE_INITIALISATION'
+    tag 'samplesheet'
+
+    test('accept run accession alone for all six platform and strategy combinations') {
+        when {
+            workflow {
+                """
+                def reads = file('${outputDir}/reads.fq.gz')
+                reads.text = ''
+                def sheet = file('${outputDir}/valid.csv')
+                def combinations = ['ILLUMINA', 'DNBSEQ', 'OXFORD_NANOPORE'].collectMany { platform ->
+                    ['WGS', 'AMPLICON'].collect { strategy ->
+                        "\${platform}_\${strategy},\${reads},,\${platform},\${strategy},ignored"
+                    }
+                }
+                sheet.text = 'run_accession,fastq_1,fastq_2,instrument_platform,library_strategy,ena_extra\\n' + combinations.join('\\n') + '\\n'
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = '${outputDir}'
+                input[5] = sheet.toString()
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            def expected = ['ILLUMINA', 'DNBSEQ', 'OXFORD_NANOPORE'].collectMany { platform ->
+                ['WGS', 'AMPLICON'].collect { strategy ->
+                    [id: "${platform}_${strategy}".toString(), instrument_platform: platform, library_strategy: strategy, single_end: true]
+                }
+            }
+            def samples = workflow.out.samplesheet
+            assert samples.collect { it[0] }.sort { it.id } == expected.sort { it.id }
+            assert samples.every { meta, reads -> reads == ["${outputDir}/reads.fq.gz".toString()] }
+        }
+    }
+
+    test('emit one tuple per unique resolved ID with original read layout and metadata') {
+        when {
+            workflow {
+                """
+                def reads = (1..5).collect { index ->
+                    def read = file('${outputDir}/reads' + index + '.fq.gz')
+                    read.text = ''
+                    return read
+                }
+                def sheet = file('${outputDir}/identifiers.csv')
+                sheet.text = [
+                    'run_accession,fastq_1,sample_accession,fastq_2,sample,instrument_platform,library_strategy',
+                    "ERR_SHARED,\${reads[0]},A,\${reads[1]},7-sample_01.v2,ILLUMINA,WGS",
+                    "ERR_SHARED,\${reads[4]},A,,,DNBSEQ,WGS",
+                    "ERR_FALLBACK,\${reads[4]},,,\\"  \\",OXFORD_NANOPORE,AMPLICON",
+                    "ERR_OTHER,\${reads[2]},a,\${reads[3]},,ILLUMINA,AMPLICON",
+                ].join('\\n') + '\\n'
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = '${outputDir}'
+                input[5] = sheet.toString()
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            def reads = (1..5).collect { "${outputDir}/reads${it}.fq.gz".toString() }
+            def samples = workflow.out.samplesheet.collectEntries { meta, fastqs -> [(meta.id): [meta, fastqs]] }
+            assert workflow.out.samplesheet.size() == 4
+            assert samples == [
+                '7-sample_01.v2': [
+                    [id: '7-sample_01.v2', instrument_platform: 'ILLUMINA', library_strategy: 'WGS', single_end: false],
+                    reads[0..1],
+                ],
+                A: [
+                    [id: 'A', instrument_platform: 'DNBSEQ', library_strategy: 'WGS', single_end: true],
+                    [reads[4]],
+                ],
+                ERR_FALLBACK: [
+                    [id: 'ERR_FALLBACK', instrument_platform: 'OXFORD_NANOPORE', library_strategy: 'AMPLICON', single_end: true],
+                    [reads[4]],
+                ],
+                a: [
+                    [id: 'a', instrument_platform: 'ILLUMINA', library_strategy: 'AMPLICON', single_end: false],
+                    reads[2..3],
+                ],
+            ]
+        }
+    }
+
+    test('reject a non-adjacent cross-column collision between resolved IDs') {
+        when {
+            workflow {
+                """
+                def reads = file('${outputDir}/reads.fq.gz')
+                reads.text = ''
+                def mate = file('${outputDir}/mate.fq.gz')
+                mate.text = ''
+                def sheet = file('${outputDir}/cross_column_duplicate.csv')
+                sheet.text = [
+                    'sample,sample_accession,run_accession,fastq_1,fastq_2,instrument_platform,library_strategy',
+                    "duplicate,ignored,ERR_SHARED,\${reads},\${mate},ILLUMINA,WGS",
+                    "unique,duplicate,ERR_SHARED,\${reads},,DNBSEQ,WGS",
+                    ",,duplicate,\${reads},,OXFORD_NANOPORE,AMPLICON",
+                ].join('\\n') + '\\n'
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = '${outputDir}'
+                input[5] = sheet.toString()
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+        then {
+            assert !workflow.success
+            def output = (workflow.stdout + workflow.stderr).join('\n')
+            assert output.contains("Duplicate resolved sample ID 'duplicate' in samplesheet data entries 1 and 3 (numbered from 1, excluding the header).")
+        }
+    }
+
+    test('reject repeated identical rows and identify the original and a duplicate') {
+        when {
+            workflow {
+                """
+                def reads = file('${outputDir}/reads.fq.gz')
+                reads.text = ''
+                def sheet = file('${outputDir}/identical_duplicates.csv')
+                sheet.text = 'sample_accession,fastq_1,instrument_platform,library_strategy\\n' +
+                    "same,\${reads},ILLUMINA,WGS\\n" * 3
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = '${outputDir}'
+                input[5] = sheet.toString()
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+        then {
+            assert !workflow.success
+            def output = (workflow.stdout + workflow.stderr).join('\n')
+            assert output.contains("Duplicate resolved sample ID 'same' in samplesheet data entries 1 and 2 (numbered from 1, excluding the header).")
+        }
+    }
+
+    test('reject unsafe identifiers in every column, even when they are not selected') {
+        when {
+            workflow {
+                """
+                def reads = file('${outputDir}/reads.fq.gz')
+                reads.text = ''
+                def sheet = file('${outputDir}/unsafe.csv')
+                sheet.text = 'sample,sample_accession,run_accession,fastq_1,instrument_platform,library_strategy\\n' +
+                    ['-leading,,', '_leading,,', '.leading,,', 'internal space,,', 'valid,sub/path,',
+                     'valid,valid,ERR;extra', 'valid,valid,ERRé', '123,,', 'true,,'].collect { ids ->
+                        "\${ids},\${reads},ILLUMINA,WGS\\n"
+                    }.join()
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = '${outputDir}'
+                input[5] = sheet.toString()
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+        then {
+            assert !workflow.success
+            def output = (workflow.stdout + workflow.stderr).join('\n')
+            ['sample', 'sample', 'sample', 'sample', 'sample_accession', 'run_accession', 'run_accession', 'sample', 'sample'].eachWithIndex { column, index ->
+                assert output.contains("Entry ${index + 1}: Error for field '${column}'")
+            }
+        }
+    }
+
+    ['sample', 'sample_accession'].each { identifier ->
+        test("accept ${identifier} as the only identifier column") {
+            when {
+                workflow {
+                    """
+                    def reads = file('${outputDir}/reads.fq.gz')
+                    reads.text = ''
+                    def sheet = file('${outputDir}/one_identifier.csv')
+                    sheet.text = "${identifier},fastq_1,instrument_platform,library_strategy\\nchosen,\${reads},ILLUMINA,WGS\\n"
+                    input[0] = false
+                    input[1] = false
+                    input[2] = true
+                    input[3] = []
+                    input[4] = '${outputDir}'
+                    input[5] = sheet.toString()
+                    input[6] = false
+                    input[7] = false
+                    input[8] = false
+                    """
+                }
+            }
+            then {
+                assert workflow.success
+                assert workflow.out.samplesheet == [[
+                    [id: 'chosen', instrument_platform: 'ILLUMINA', library_strategy: 'WGS', single_end: true],
+                    ["${outputDir}/reads.fq.gz".toString()],
+                ]]
+            }
+        }
+    }
+
+    test('reject a row with blank identifiers in an otherwise valid sheet') {
+        when {
+            workflow {
+                """
+                def reads = file('${outputDir}/reads.fq.gz')
+                reads.text = ''
+                def sheet = file('${outputDir}/blank_identifiers.csv')
+                sheet.text = [
+                    'sample,sample_accession,run_accession,fastq_1,instrument_platform,library_strategy',
+                    "valid,,,\${reads},ILLUMINA,WGS",
+                    ",,,\${reads},ILLUMINA,WGS",
+                ].join('\\n') + '\\n'
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = '${outputDir}'
+                input[5] = sheet.toString()
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+        then {
+            assert !workflow.success
+            def output = (workflow.stdout + workflow.stderr).join('\n')
+            assert output.readLines().any { it.contains('Entry 2:') && it.contains('Provide a non-empty sample, sample_accession or run_accession.') }
+        }
+    }
+
+    test('reject a sheet without any of the identifier columns') {
+        when {
+            workflow {
+                """
+                def reads = file('${outputDir}/reads.fq.gz')
+                reads.text = ''
+                def sheet = file('${outputDir}/no_identifiers.csv')
+                sheet.text = "fastq_1,instrument_platform,library_strategy\\n\${reads},ILLUMINA,WGS\\n"
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = '${outputDir}'
+                input[5] = sheet.toString()
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+        then {
+            assert !workflow.success
+            def output = (workflow.stdout + workflow.stderr).join('\n')
+            assert output.readLines().any { it.contains('Entry 1:') && it.contains('Provide a non-empty sample, sample_accession or run_accession.') }
+        }
+    }
+
+    test('reject a mixed sheet at initialisation') {
+        when {
+            workflow {
+                """
+                def reads = file('${outputDir}/reads.fq.gz')
+                reads.text = ''
+                def sheet = file('${outputDir}/mixed.csv')
+                sheet.text = [
+                    'run_accession,fastq_1,fastq_2,instrument_platform,library_strategy',
+                    "valid,\${reads},,DNBSEQ,WGS",
+                    "unknown,\${reads},,PACBIO,RNA_SEQ",
+                    "blank,\${reads},,,",
+                    "missing,\${reads},,ILLUMINA",
+                    "inexact,\${reads},,illumina,wgs",
+                ].join('\\n') + '\\n'
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = '${outputDir}'
+                input[5] = sheet.toString()
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+        then {
+            assert !workflow.success
+            def output = (workflow.stdout + workflow.stderr).join('\n')
+            assert output.contains("Entry 2: Error for field 'instrument_platform' (PACBIO): Expected any of [ILLUMINA, DNBSEQ, OXFORD_NANOPORE]")
+            assert output.contains("Entry 2: Error for field 'library_strategy' (RNA_SEQ): Expected any of [WGS, AMPLICON]")
+            assert output.contains('Entry 3: Missing required field(s): instrument_platform, library_strategy')
+            assert output.contains('Entry 4: Missing required field(s): library_strategy')
+            assert output.contains("Entry 5: Error for field 'instrument_platform' (illumina): Expected any of [ILLUMINA, DNBSEQ, OXFORD_NANOPORE]")
+            assert output.contains("Entry 5: Error for field 'library_strategy' (wgs): Expected any of [WGS, AMPLICON]")
+        }
+    }
+
+    test('reject missing routing columns') {
+        when {
+            workflow {
+                """
+                def reads = file('${outputDir}/reads.fq.gz')
+                reads.text = ''
+                def sheet = file('${outputDir}/missing.csv')
+                sheet.text = "run_accession,fastq_1,fastq_2\\nno_metadata,\${reads},\\n"
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = '${outputDir}'
+                input[5] = sheet.toString()
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+        then {
+            assert !workflow.success
+            def output = (workflow.stdout + workflow.stderr).join('\n')
+            assert output.contains('Entry 1: Missing required field(s): instrument_platform, library_strategy')
+            assert output.contains('Required fields cannot be blank. Use ILLUMINA, DNBSEQ or OXFORD_NANOPORE for instrument_platform and WGS or AMPLICON for library_strategy.')
+        }
+    }
+}

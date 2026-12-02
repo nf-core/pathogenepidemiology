@@ -2,16 +2,28 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://raw.githubusercontent.com/nf-core/pathogenepidemiology/main/assets/schema_input.json",
     "title": "nf-core/pathogenepidemiology pipeline - params.input schema",
-    "description": "Schema for the file provided with params.input. Only the columns required to import and route the reads are declared; any additional columns in the samplesheet (e.g. ENA metadata appended by nf-core/fetchngs) are ignored.",
+    "description": "Schema for the file provided with params.input. Each row needs a sample, sample_accession or run_accession. The first non-empty value in that order sets the sample ID, which must be unique across rows. The pipeline ignores additional columns.",
     "type": "array",
     "items": {
         "type": "object",
         "properties": {
+            "sample": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?![\\s\\S])",
+                "errorMessage": "sample must be text, start with an ASCII letter or digit and contain only ASCII letters, digits, dots, underscores or hyphens",
+                "meta": ["sample"]
+            },
+            "sample_accession": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?![\\s\\S])",
+                "errorMessage": "sample_accession must be text, start with an ASCII letter or digit and contain only ASCII letters, digits, dots, underscores or hyphens",
+                "meta": ["sample_accession"]
+            },
             "run_accession": {
                 "type": "string",
-                "pattern": "^\\S+$",
-                "errorMessage": "Run accession (e.g. ERR123456) must be provided and cannot contain spaces",
-                "meta": ["id"]
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?![\\s\\S])",
+                "errorMessage": "run_accession must be text, start with an ASCII letter or digit and contain only ASCII letters, digits, dots, underscores or hyphens",
+                "meta": ["run_accession"]
             },
             "fastq_1": {
                 "type": "string",
@@ -29,15 +41,28 @@
             },
             "library_strategy": {
                 "type": "string",
-                "errorMessage": "library_strategy must be provided (e.g. WGS, AMPLICON)",
+                "enum": ["WGS", "AMPLICON"],
+                "errorMessage": "library_strategy must be provided and must be WGS or AMPLICON",
                 "meta": ["library_strategy"]
             },
             "instrument_platform": {
                 "type": "string",
-                "errorMessage": "instrument_platform must be provided (e.g. ILLUMINA, OXFORD_NANOPORE, DNBSEQ)",
+                "enum": ["ILLUMINA", "DNBSEQ", "OXFORD_NANOPORE"],
+                "errorMessage": "instrument_platform must be provided and must be ILLUMINA, DNBSEQ or OXFORD_NANOPORE",
                 "meta": ["instrument_platform"]
             }
         },
-        "required": ["run_accession", "fastq_1", "library_strategy", "instrument_platform"]
+        "required": ["fastq_1", "library_strategy", "instrument_platform"],
+        "allOf": [
+            {
+                "anyOf": [
+                    { "required": ["sample"] },
+                    { "required": ["sample_accession"] },
+                    { "required": ["run_accession"] }
+                ],
+                "errorMessage": "Provide a non-empty sample, sample_accession or run_accession."
+            }
+        ],
+        "errorMessage": "Required fields cannot be blank. Use ILLUMINA, DNBSEQ or OXFORD_NANOPORE for instrument_platform and WGS or AMPLICON for library_strategy."
     }
 }

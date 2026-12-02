@@ -104,29 +104,9 @@ workflow PIPELINE_INITIALISATION {
     //
     validateInputParameters()
 
-    //
-    // Create channel from input file provided through params.input
-    //
-
-    channel
-        .fromList(samplesheetToList(input, "${projectDir}/assets/schema_input.json"))
-        .map {
-            meta, fastq_1, fastq_2 ->
-                if (!fastq_2) {
-                    return [ meta.id, meta + [ single_end:true ], [ fastq_1 ] ]
-                } else {
-                    return [ meta.id, meta + [ single_end:false ], [ fastq_1, fastq_2 ] ]
-                }
-        }
-        .groupTuple()
-        .map { samplesheet ->
-            validateInputSamplesheet(samplesheet)
-        }
-        .map {
-            meta, fastqs ->
-                return [ meta, fastqs.flatten() ]
-        }
-        .set { ch_samplesheet }
+    // Validate the entire samplesheet even when parameter validation is disabled.
+    def rows = samplesheetToList(input, "${projectDir}/assets/schema_input.json")
+    ch_samplesheet = channel.fromList(resolveSamplesheet(rows))
 
     emit:
     samplesheet = ch_samplesheet
@@ -190,19 +170,24 @@ def validateInputParameters() {
     genomeExistsError()
 }
 
-//
-// Validate channels from input samplesheet
-//
-def validateInputSamplesheet(input) {
-    def (metas, fastqs) = input[1..2]
-
-    // Check that multiple runs of the same sample are of the same datatype i.e. single-end / paired-end
-    def endedness_ok = metas.collect{ meta -> meta.single_end }.unique().size == 1
-    if (!endedness_ok) {
-        error("Please check input samplesheet -> Multiple runs of a sample must be of the same datatype i.e. single-end or paired-end: ${metas[0].id}")
+def resolveSamplesheet(rows) {
+    def first_entries = [:]
+    def entry = 0
+    def samples = rows.collect { row ->
+        def (meta, fastq_1, fastq_2) = row
+        entry += 1
+        // nf-schema represents missing metadata as an empty list.
+        def id = ['sample', 'sample_accession', 'run_accession']
+            .collect { column -> meta.remove(column) }
+            .find { identifier -> identifier != [] }
+        def first_entry = first_entries.putIfAbsent(id, entry)
+        if (first_entry != null) {
+            error("Duplicate resolved sample ID '${id}' in samplesheet data entries ${first_entry} and ${entry} (numbered from 1, excluding the header).")
+        }
+        def single_end = !fastq_2
+        return tuple(meta + [id: id, single_end: single_end], single_end ? [fastq_1] : [fastq_1, fastq_2])
     }
-
-    return [ metas[0], fastqs ]
+    return samples
 }
 //
 // Get attribute from genome config file e.g. fasta
