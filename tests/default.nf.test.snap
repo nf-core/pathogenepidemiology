@@ -9,17 +9,17 @@
                     "bbmap": 39.18
                 },
                 "BCFTOOLS_CONCAT": {
-                    "bcftools": "1.23.1"
+                    "bcftools": 1.25
                 },
                 "BCFTOOLS_STATS": {
-                    "bcftools": "1.23.1"
+                    "bcftools": 1.25
                 },
                 "BWAMEM3_INDEX": {
-                    "bwamem3": "0.3.0"
+                    "bwamem3": "0.18.0"
                 },
                 "BWAMEM3_MEM": {
-                    "bwamem3": "0.3.0",
-                    "samtools": "1.23.1"
+                    "bwamem3": "0.18.0",
+                    "samtools": 1.25
                 },
                 "DOWNLOAD_QUERYFASTA": {
                     "wget": "1.21.4"
@@ -37,10 +37,10 @@
                     "gatk4": "4.7.0.0"
                 },
                 "GATK4_GENOTYPEGVCFS": {
-                    "gatk4": "4.6.2.0"
+                    "gatk4": "4.7.0.0"
                 },
                 "GATK4_HAPLOTYPECALLER": {
-                    "gatk4": "4.6.2.0"
+                    "gatk4": "4.7.0.0"
                 },
                 "GATK4_INTERVALLISTTOBED": {
                     "gatk4": "4.7.0.0"
@@ -66,10 +66,10 @@
                     "picard": "3.5.0"
                 },
                 "SAMTOOLS_FAIDX": {
-                    "samtools": 1.24
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_STATS_BM3": {
-                    "samtools": 1.24
+                    "samtools": 1.25
                 },
                 "Workflow": {
                     "nf-core/pathogenepidemiology": "v0.1.0dev"
@@ -80,7 +80,6 @@
                 "bcftools/cohort.bcftools_stats.txt",
                 "bw3i",
                 "bw3i/bwamem3",
-                "bw3i/bwamem3/genome.fasta.0123",
                 "bw3i/bwamem3/genome.fasta.amb",
                 "bw3i/bwamem3/genome.fasta.ann",
                 "bw3i/bwamem3/genome.fasta.bwt.2bit.64",
@@ -283,10 +282,9 @@
                 "varcalls_gvcf/test2.MT192765.1.g.vcf.gz.tbi"
             ],
             [
-                "genome.fasta.0123:md5,b02870de80106104abcb03cd9463e7d8",
                 "genome.fasta.amb:md5,3a68b8b2287e07dd3f5f95f4344ba76e",
                 "genome.fasta.ann:md5,c32e11f6c859f166c7525a9c1d583567",
-                "genome.fasta.bwt.2bit.64:md5,d097a1b82dee375d41a1ea69895a9216",
+                "genome.fasta.bwt.2bit.64:md5,aca80601c43c58cf25f2b145fbd12d56",
                 "genome.fasta.pac:md5,983e3d2cd6f36e2546e6d25a0da78d66",
                 "genome.fasta:md5,6e9fe4042a72f2345f644f239272b7e6",
                 "genome.fasta.fai:md5,9da2a56e2853dc8c0b86a9e7229c9fe5",
@@ -355,7 +353,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-02T10:22:12.95457613",
+        "timestamp": "2026-12-02T14:15:09.343069239",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"

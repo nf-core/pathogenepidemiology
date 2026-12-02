@@ -9,20 +9,20 @@
                     "bbmap": 39.18
                 },
                 "BCFTOOLS_CONCAT": {
-                    "bcftools": "1.23.1"
+                    "bcftools": 1.25
                 },
                 "BCFTOOLS_CONSENSUS": {
-                    "bcftools": "1.23.1"
+                    "bcftools": 1.25
                 },
                 "BCFTOOLS_STATS": {
-                    "bcftools": "1.23.1"
+                    "bcftools": 1.25
                 },
                 "BWAMEM3_INDEX": {
-                    "bwamem3": "0.3.0"
+                    "bwamem3": "0.18.0"
                 },
                 "BWAMEM3_MEM": {
-                    "bwamem3": "0.3.0",
-                    "samtools": "1.23.1"
+                    "bwamem3": "0.18.0",
+                    "samtools": 1.25
                 },
                 "DOWNLOAD_QUERYFASTA": {
                     "wget": "1.21.4"
@@ -40,10 +40,10 @@
                     "gatk4": "4.7.0.0"
                 },
                 "GATK4_GENOTYPEGVCFS": {
-                    "gatk4": "4.6.2.0"
+                    "gatk4": "4.7.0.0"
                 },
                 "GATK4_HAPLOTYPECALLER": {
-                    "gatk4": "4.6.2.0"
+                    "gatk4": "4.7.0.0"
                 },
                 "GATK4_INTERVALLISTTOBED": {
                     "gatk4": "4.7.0.0"
@@ -73,10 +73,10 @@
                     "picard": "3.5.0"
                 },
                 "SAMTOOLS_FAIDX": {
-                    "samtools": 1.24
+                    "samtools": 1.25
                 },
                 "SAMTOOLS_STATS_BM3": {
-                    "samtools": 1.24
+                    "samtools": 1.25
                 },
                 "Workflow": {
                     "nf-core/pathogenepidemiology": "v0.1.0dev"
@@ -90,7 +90,6 @@
                 "bcftools/cohort.bcftools_stats.txt",
                 "bw3i",
                 "bw3i/bwamem3",
-                "bw3i/bwamem3/Pf3D7_chr1.fa.0123",
                 "bw3i/bwamem3/Pf3D7_chr1.fa.amb",
                 "bw3i/bwamem3/Pf3D7_chr1.fa.ann",
                 "bw3i/bwamem3/Pf3D7_chr1.fa.bwt.2bit.64",
@@ -311,10 +310,9 @@
                 "ERR10375861.fa:md5,703b94f406ea64050d6a5bc158bbca9f",
                 "ERR10375871.fa:md5,703b94f406ea64050d6a5bc158bbca9f",
                 "ERR10375886.fa:md5,204ed38d34b31f38a449d3e5f0494bf6",
-                "Pf3D7_chr1.fa.0123:md5,1535ddcc8cdcacc24b07199678bd33e7",
                 "Pf3D7_chr1.fa.amb:md5,e30b2171dea837746c80cae62d3f62d2",
                 "Pf3D7_chr1.fa.ann:md5,bcf203b0ca4fcfd31eae52d2906e580e",
-                "Pf3D7_chr1.fa.bwt.2bit.64:md5,9cdc8afd9c73bc15f2f008d61ecd646e",
+                "Pf3D7_chr1.fa.bwt.2bit.64:md5,97bed137cf1eaa928458ed791f5c077f",
                 "Pf3D7_chr1.fa.pac:md5,ff42562d639b2cd57021cfff86f705f1",
                 "cohort.concatenated.fas:md5,caa11f3f59a4cd71d613cf712f495dab",
                 "Pf3D7_chr1.fa:md5,703b94f406ea64050d6a5bc158bbca9f",
@@ -365,7 +363,7 @@
                 "ERR10375886.trimmed.stats.txt:md5,57cf53c9286bf3bd3eb4e56c78a6a163"
             ]
         ],
-        "timestamp": "2026-12-02T11:36:37.465167648",
+        "timestamp": "2026-12-02T14:22:11.864484669",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"
