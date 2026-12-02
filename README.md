@@ -78,7 +78,7 @@ For more details about the output files and reports, please refer to the
 
 ## Credits
 
-nf-core/pathogenepidemiology was originally written by Igiraneza Clement, Bilal Asser, Firas Zemzem.
+nf-core/pathogenepidemiology was originally written by Igiraneza Clement, Bilal Asser, Victor Duarte.
 
 We thank the following people for their extensive assistance in the development of this pipeline:
 
