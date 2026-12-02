@@ -128,6 +128,7 @@ workflow PATHOGENEPIDEMIOLOGY {
         bwamem3_index,
         ch_queryfasta,
         true, // sort the bam for gatk
+        "bai"
     )
 
     // BWA-MEM3 stats input
