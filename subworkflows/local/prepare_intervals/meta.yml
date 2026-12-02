@@ -4,6 +4,7 @@ description: Select one reusable BED for core-read filtering and coverage, split
 keywords:
   - bed
   - intervals
+  - genome
 components:
   - gatk4/splitintervals
   - gatk4/intervallisttobed

@@ -105,11 +105,7 @@
             },
             "mentions": [
                 {
-<<<<<<< HEAD
                     "@id": "#d6cbdba1-2724-49c3-a7b7-e67e876374e8"
-=======
-                    "@id": "#8e59a0c0-681e-4376-9dfb-5409bfdc756e"
->>>>>>> TEMPLATE
                 }
             ],
             "name": "nf-core/pathogenepidemiology"
@@ -136,21 +132,14 @@
                 "SoftwareSourceCode",
                 "ComputationalWorkflow"
             ],
-<<<<<<< HEAD
             "author": [
                 {
                     "@id": "https://orcid.org/0009-0001-6892-5822"
-=======
-            "contributor": [
-                {
-                    "@id": "#36586484-68da-4395-b156-dbac21d80080"
->>>>>>> TEMPLATE
                 },
                 {
                     "@id": "https://orcid.org/0000-0001-8406-7154"
                 },
                 {
-<<<<<<< HEAD
                     "@id": "https://orcid.org/0000-0003-1249-029X"
                 }
             ],
@@ -161,13 +150,6 @@
             ],
             "dateCreated": "",
             "dateModified": "2026-11-27T12:24:16Z",
-=======
-                    "@id": "#b37d2d11-dc43-4842-b725-fe1c2b24a1d3"
-                }
-            ],
-            "dateCreated": "",
-            "dateModified": "2026-12-02T12:26:11Z",
->>>>>>> TEMPLATE
             "dct:conformsTo": "https://bioschemas.org/profiles/ComputationalWorkflow/1.0-RELEASE/",
             "keywords": [
                 "nf-core",
@@ -176,7 +158,6 @@
             "license": [
                 "MIT"
             ],
-<<<<<<< HEAD
             "maintainer": [
                 {
                     "@id": "https://orcid.org/0009-0001-6892-5822"
@@ -185,8 +166,6 @@
                     "@id": "https://orcid.org/0000-0001-8406-7154"
                 }
             ],
-=======
->>>>>>> TEMPLATE
             "name": [
                 "nf-core/pathogenepidemiology"
             ],
@@ -217,19 +196,11 @@
             "version": "!>=25.10.4"
         },
         {
-<<<<<<< HEAD
             "@id": "#d6cbdba1-2724-49c3-a7b7-e67e876374e8",
             "@type": "TestSuite",
             "instance": [
                 {
                     "@id": "#77432168-3eaa-4048-8ccd-e05d95f102f4"
-=======
-            "@id": "#8e59a0c0-681e-4376-9dfb-5409bfdc756e",
-            "@type": "TestSuite",
-            "instance": [
-                {
-                    "@id": "#125095c6-e788-4a70-bfce-dcf77d3ca45e"
->>>>>>> TEMPLATE
                 }
             ],
             "mainEntity": {
@@ -238,11 +209,7 @@
             "name": "Test suite for nf-core/pathogenepidemiology"
         },
         {
-<<<<<<< HEAD
             "@id": "#77432168-3eaa-4048-8ccd-e05d95f102f4",
-=======
-            "@id": "#125095c6-e788-4a70-bfce-dcf77d3ca45e",
->>>>>>> TEMPLATE
             "@type": "TestInstance",
             "name": "GitHub Actions workflow for testing nf-core/pathogenepidemiology",
             "resource": "repos/nf-core/pathogenepidemiology/actions/workflows/nf-test.yml",
@@ -381,11 +348,7 @@
             "url": "https://nf-co.re/"
         },
         {
-<<<<<<< HEAD
             "@id": "https://orcid.org/0009-0001-6892-5822",
-=======
-            "@id": "#36586484-68da-4395-b156-dbac21d80080",
->>>>>>> TEMPLATE
             "@type": "Person",
             "name": "Igiraneza Clement",
             "url": "https://github.com/igiraclement"
@@ -398,7 +361,6 @@
             "url": "https://github.com/BilalsGituation"
         },
         {
-<<<<<<< HEAD
             "@id": "https://orcid.org/0000-0003-1249-029X",
             "@type": "Person",
             "name": "Victor Duarte",
@@ -410,11 +372,6 @@
             "email": "debjit20504@iiitd.ac.in",
             "name": "Debjit Pramanik",
             "url": "https://github.com/debjit20504"
-=======
-            "@id": "#b37d2d11-dc43-4842-b725-fe1c2b24a1d3",
-            "@type": "Person",
-            "name": "Victor Duarte"
->>>>>>> TEMPLATE
         }
     ]
 }

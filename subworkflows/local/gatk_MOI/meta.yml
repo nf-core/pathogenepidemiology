@@ -12,7 +12,7 @@ keywords:
 components:
   - gatk4/cleansam
   - picard/sortsam
-  - gatk4/markduplicates_custom
+  - gatk4/markduplicates/custom
   - mosdepth
   - picard/collectinsertsizemetrics
   - gatk4/haplotypecaller
