@@ -66,21 +66,21 @@ filtering rejects only. Trimming rejects are still published separately in `trim
 
 ### NanoPlot and Filtlong
 
-- `nanoplot/<run_accession>/`: Sample-prefixed NanoPlot reports, plots and
+- `nanoplot/<sample_id>/`: Sample-prefixed NanoPlot reports, plots and
   `*NanoStats.txt` from raw ONT reads. MultiQC includes these raw-read statistics.
-  MultiQC uses the original run ID to join NanoStats and ONT SAMtools metrics,
+  MultiQC uses the resolved sample ID to join NanoStats and ONT SAMtools metrics,
   subject to MultiQC's filename cleaning. IDs containing recognised filename
   tokens and custom sample-renaming or filename-cleaning settings can affect
   the displayed names and joins.
-- `filtlong/`: `<run_accession>.filtlong.fastq.gz` and
-  `<run_accession>.filtlong.log`. The length-filtered FASTQ is the input to
+- `filtlong/`: `<sample_id>.filtlong.fastq.gz` and
+  `<sample_id>.filtlong.log`. The length-filtered FASTQ is the input to
   competitive alignment and has not been filtered against a host reference.
   MultiQC does not summarise the default length-only Filtlong run: its parser
   requires a target base count in the log. The log remains available in `filtlong/`.
 
 ### ONT alignment
 
-- `aligned_l/<run_accession>.bam` and `.bam.bai`: coordinate-sorted, indexed BAM
+- `aligned_l/<sample_id>.bam` and `.bam.bai`: coordinate-sorted, indexed BAM
   of mapped primary parasite alignments overlapping the core BED. Overlapping
   alignments are retained untrimmed; off-core alignments are excluded. The
   BAM header uses the parasite reference when no host is supplied. With a host,

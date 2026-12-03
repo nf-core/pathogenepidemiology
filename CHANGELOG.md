@@ -10,6 +10,7 @@ Initial release of nf-core/pathogenepidemiology, created with the [nf-core](http
 ### `Added`
 
 - Add ONT read preprocessing and competitive parasite-host alignment. Mapped primary parasite alignments that overlap the selected core BED are retained, and short-read preprocessing is unchanged.
+- Resolve samplesheet IDs from `sample`, `sample_accession` or `run_accession`. Reject duplicate IDs and unsupported platform or library strategy values before analysis routing. ([#88](https://github.com/nf-core/pathogenepidemiology/pull/88), [@vmduarut](https://github.com/vmduarut))
 
 ### `Fixed`
 

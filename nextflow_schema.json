@@ -71,11 +71,10 @@
                     "type": "string",
                     "format": "file-path",
                     "exists": true,
-                    "schema": "assets/schema_input.json",
                     "mimetype": "text/csv",
                     "pattern": "^\\S+\\.csv$",
                     "description": "Path to comma-separated file containing information about the samples in the experiment.",
-                    "help_text": "You will need to create a design file with information about the samples in your experiment before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row. See [usage docs](https://nf-co.re/pathogenepidemiology/usage#samplesheet-input).",
+                    "help_text": "Specify a comma-separated samplesheet with a header row and the required columns `fastq_1`, `library_strategy` and `instrument_platform`. The first non-empty value in `sample`, `sample_accession`, `run_accession` order sets the sample ID, which must be unique across rows. Identifiers must start with an ASCII letter or digit and contain only ASCII letters, digits, dots, underscores or hyphens. Include `fastq_2` for paired-end reads. See [usage docs](https://nf-co.re/pathogenepidemiology/usage#samplesheet-input).",
                     "fa_icon": "fas fa-file-csv"
                 },
                 "outdir": {
