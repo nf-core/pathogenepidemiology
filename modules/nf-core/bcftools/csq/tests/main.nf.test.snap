@@ -1,0 +1,21 @@
+{
+    "homo_sapiens": {
+        "content": [
+            "e9a06f640ca25574ac2154441e3874cc",
+            {
+                "versions_bcftools": [
+                    [
+                        "BCFTOOLS_CSQ",
+                        "bcftools",
+                        "1.25"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-10-28T10:00:53.503793",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.4"
+        }
+    }
+}
