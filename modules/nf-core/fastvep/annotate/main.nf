@@ -2,7 +2,7 @@
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
 process FASTVEP_ANNOTATE {
-    tag "${meta.id}"
+    tag "$meta.id"
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
@@ -14,15 +14,15 @@ process FASTVEP_ANNOTATE {
     tuple val(meta), path(vcf), path(custom_extra_files)
     tuple val(meta2), path(gff3)
     tuple val(meta3), path(fasta), path(fai)
-    path sa_files, stageAs: 'fastvep_sa/*'
+    path(sa_files, stageAs: 'fastvep_sa/*')
     tuple val(meta4), path(cache_dir)
     val output_format
 
     output:
-    tuple val(meta), path("${prefix}.vcf.gz"), optional: true, emit: vcf
-    tuple val(meta), path("${prefix}.tab.gz"), optional: true, emit: tab
-    tuple val(meta), path("${prefix}.json.gz"), optional: true, emit: json
-    tuple val(meta2), path("${gff3}.fastvep.cache"), optional: true, emit: transcript_cache
+    tuple val(meta), path("${prefix}.vcf.gz")           , optional: true, emit: vcf
+    tuple val(meta), path("${prefix}.tab.gz")           , optional: true, emit: tab
+    tuple val(meta), path("${prefix}.json.gz")          , optional: true, emit: json
+    tuple val(meta2), path("${gff3}.fastvep.cache")     , optional: true, emit: transcript_cache
     tuple val("${task.process}"), val('fastvep'), eval("fastvep --version | sed 's/^fastvep //'"), topic: versions, emit: versions_fastvep
     tuple val("${task.process}"), val('htslib'), eval("bgzip --version | sed '1!d; s/.* //'"), topic: versions, emit: versions_htslib
 
@@ -34,7 +34,7 @@ process FASTVEP_ANNOTATE {
     def args2 = task.ext.args2 ?: ''
     prefix = task.ext.prefix ?: "${meta.id}_annotated"
     if (!(output_format in ['vcf', 'tab', 'json'])) {
-        error("FASTVEP_ANNOTATE: invalid output_format '${output_format}'. Must be one of: vcf, tab, json.")
+        error "FASTVEP_ANNOTATE: invalid output_format '${output_format}'. Must be one of: vcf, tab, json."
     }
     def fasta_arg = fasta ? "--fasta \"${fasta}\"" : ''
     def sa_arg = sa_files ? "--sa-dir fastvep_sa" : ''
@@ -61,7 +61,7 @@ process FASTVEP_ANNOTATE {
     stub:
     prefix = task.ext.prefix ?: "${meta.id}_annotated"
     if (!(output_format in ['vcf', 'tab', 'json'])) {
-        error("FASTVEP_ANNOTATE: invalid output_format '${output_format}'. Must be one of: vcf, tab, json.")
+        error "FASTVEP_ANNOTATE: invalid output_format '${output_format}'. Must be one of: vcf, tab, json."
     }
     """
     echo "" | bgzip > "${prefix}.${output_format}.gz"
