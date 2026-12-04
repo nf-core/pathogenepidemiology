@@ -1,0 +1,60 @@
+{
+    "fastvep annotates the cohort and writes an index": {
+        "content": [
+            {
+                "output": {
+                    "annotated_bcf": [
+                        [
+                            {
+                                "id": "cohort"
+                            },
+                            "cohort.annotated.bcf.gz",
+                            "cohort.annotated.bcf.gz.csi"
+                        ]
+                    ]
+                },
+                "samples": [
+                    "sample_a",
+                    "sample_b"
+                ],
+                "consequences": [
+                    "T|missense_variant|MODERATE|Tiny|gene1|Transcript|transcript1"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-04T14:27:02.53074788",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.3"
+        }
+    },
+    "bcftools annotates the cohort and writes an index": {
+        "content": [
+            {
+                "output": {
+                    "annotated_bcf": [
+                        [
+                            {
+                                "id": "cohort"
+                            },
+                            "cohort.annotated.bcf.gz",
+                            "cohort.annotated.bcf.gz.csi"
+                        ]
+                    ]
+                },
+                "samples": [
+                    "sample_a",
+                    "sample_b"
+                ],
+                "consequences": [
+                    "missense|Tiny|transcript1|protein_coding|+|2K>2I|5A>T"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-04T14:26:52.407266256",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.3"
+        }
+    }
+}
