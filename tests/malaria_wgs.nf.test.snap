@@ -14,6 +14,9 @@
                 "BCFTOOLS_CONSENSUS": {
                     "bcftools": 1.25
                 },
+                "BCFTOOLS_CSQ": {
+                    "bcftools": 1.25
+                },
                 "BCFTOOLS_STATS": {
                     "bcftools": 1.25
                 },
@@ -83,6 +86,9 @@
                 }
             },
             [
+                "annotation",
+                "annotation/cohort.annotated.bcf.gz",
+                "annotation/cohort.annotated.bcf.gz.csi",
                 "bcftools",
                 "bcftools/ERR10375861.fa",
                 "bcftools/ERR10375871.fa",
@@ -307,6 +313,8 @@
                 "varcalls_gvcf/ERR10375886.Pf3D7_01_v3.g.vcf.gz.tbi"
             ],
             [
+                "cohort.annotated.bcf.gz:md5,8446013406820df21b6673683b4dfeb9",
+                "cohort.annotated.bcf.gz.csi:md5,ff9b0a60f0f7487c568af925f5ef687e",
                 "ERR10375861.fa:md5,703b94f406ea64050d6a5bc158bbca9f",
                 "ERR10375871.fa:md5,703b94f406ea64050d6a5bc158bbca9f",
                 "ERR10375886.fa:md5,204ed38d34b31f38a449d3e5f0494bf6",
@@ -363,10 +371,10 @@
                 "ERR10375886.trimmed.stats.txt:md5,57cf53c9286bf3bd3eb4e56c78a6a163"
             ]
         ],
-        "timestamp": "2026-12-02T14:22:11.864484669",
+        "timestamp": "2026-12-04T14:07:32.40019323",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "25.10.4"
+            "nextflow": "26.10.3"
         }
     }
 }
