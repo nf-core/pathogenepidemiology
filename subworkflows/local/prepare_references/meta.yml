@@ -27,6 +27,12 @@ input:
   - host_fasta:
       type: string
       description: Optional existing local .fa, .fasta or .fna file (optionally .gz), overriding hosturl.
+  - gff:
+      type: string
+      description: Optional existing local .gff or .gff3 annotation resource; defaults to the bundled P. falciparum GFF.
+  - skip_annotation:
+      type: boolean
+      description: When true, the GFF is not validated or emitted.
   - ch_ont_present:
       description: Emits true once when the validated samplesheet contains ONT reads; otherwise empty.
 output:
@@ -40,6 +46,8 @@ output:
       description: "Query sequence dictionary. Structure: [ val(meta), path(dict) ]"
   - querybwamem3:
       description: "Five exact original BWA-MEM3 auxiliary file paths or a generated index directory. Structure: [ val(meta), path(index) ]"
+  - gff:
+      description: "GFF/GFF3 annotation resource checked for every query FASTA index contig, or an empty channel when annotation is skipped. Structure: [ val(meta), path(gff) ]"
   - ont_index:
       description: "Shared ONT minimap2 index of the query FASTA alone or the validated combined query and host FASTA. Structure: [ val(meta), path(index) ]"
 authors: []

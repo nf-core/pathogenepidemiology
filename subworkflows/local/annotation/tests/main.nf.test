@@ -1,0 +1,76 @@
+import java.util.zip.GZIPInputStream
+import java.nio.file.Files
+
+nextflow_workflow {
+    name "Test Subworkflow ANNOTATION"
+    script "../main.nf"
+    config "./nextflow.config"
+    workflow "ANNOTATION"
+
+    tag "annotation"
+
+    setup {
+        run("BCFTOOLS_VIEW", alias: "MAKE_COHORT_BCF") {
+            script "../../../../modules/nf-core/bcftools/view/main.nf"
+            process {
+                '''
+                input[0] = channel.of(tuple([id: 'cohort'], file("${projectDir}/subworkflows/local/annotation/tests/fixtures/cohort.vcf", checkIfExists: true), []))
+                input[1] = []
+                input[2] = []
+                input[3] = []
+                '''
+            }
+        }
+    }
+
+    [
+        bcftools: ['BCFTOOLS_CSQ'],
+        fastvep: ['BCFTOOLS_VIEW_VCF', 'FASTVEP_ANNOTATE', 'BCFTOOLS_VIEW_BCF'],
+    ].findAll { annotator, _processes ->
+        annotator != 'fastvep' || System.getProperty('os.arch') in ['amd64', 'x86_64']
+    }.each { annotator, processes ->
+        test("${annotator} annotates the cohort and writes an index") {
+            when {
+                params {
+                    outdir = "$outputDir"
+                    selected_annotator = annotator
+                }
+                workflow {
+                    '''
+                    def fixtures = "${projectDir}/subworkflows/local/annotation/tests/fixtures"
+                    input[0] = MAKE_COHORT_BCF.out.vcf.join(MAKE_COHORT_BCF.out.index)
+                        .flatMap { meta, bcf, csi -> ['cohort_a', 'cohort_b'].collect { id -> tuple(meta + [id: id], bcf, csi) } }
+                    input[1] = channel.of(tuple([id: 'reference'], file("${fixtures}/reference.gff3", checkIfExists: true)))
+                    input[2] = channel.of(tuple([id: 'reference'], file("${fixtures}/reference.fa", checkIfExists: true)))
+                    input[3] = channel.of(tuple([id: 'reference'], file("${fixtures}/reference.fa.fai", checkIfExists: true)))
+                    input[4] = params.selected_annotator
+                    '''
+                }
+            }
+
+            then {
+                assert workflow.success
+                assert workflow.trace.tasks().collect { it.name.split(' ')[0] }
+                    .findAll { it.startsWith('ANNOTATION:') }.sort() == (processes * 2).collect { "ANNOTATION:${it}" }.sort()
+                assert workflow.out.annotated_bcf.size() == 2
+                assert workflow.out.annotated_bcf.collect { it[0].id }.sort() == ['cohort_a', 'cohort_b']
+                workflow.out.annotated_bcf.each { meta, bcf, csi ->
+                    assert path(bcf).fileName.toString() == "${meta.id}.annotated.bcf.gz"
+                    assert path(csi).fileName.toString() == "${meta.id}.annotated.bcf.gz.csi"
+                    def published = "$outputDir/annotation/${meta.id}.annotated.bcf.gz"
+                    assert Files.mismatch(path(bcf), path(published)) == -1
+                    assert Files.mismatch(path(csi), path("${published}.csi")) == -1
+                    assert new GZIPInputStream(path(csi).newInputStream()).withCloseable { new String(it.readNBytes(3), 'US-ASCII') } == 'CSI'
+                    def contents = new GZIPInputStream(path(bcf).newInputStream()).withCloseable { new String(it.bytes, 'ISO-8859-1') }
+                    assert contents.startsWith('BCF')
+                    assert contents.contains('\tFORMAT\tsample_a\tsample_b\n')
+                    if (annotator == 'bcftools') {
+                        assert contents.contains('missense|Tiny|transcript1|protein_coding|+|2K>2I|5A>T')
+                    } else {
+                        assert contents.contains('T|missense_variant|MODERATE|Tiny|gene1|Transcript|transcript1')
+                    }
+                }
+            }
+        }
+    }
+}

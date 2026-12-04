@@ -1,0 +1,6 @@
+##gff-version 3
+##sequence-region Pf3D7_01_v3 1 640851
+Pf3D7_01_v3	fixture	gene	1	15	.	+	.	ID=gene1;biotype=protein_coding
+Pf3D7_01_v3	fixture	mRNA	1	15	.	+	.	ID=transcript1;Parent=gene1;biotype=protein_coding
+Pf3D7_01_v3	fixture	exon	1	15	.	+	.	Parent=transcript1
+Pf3D7_01_v3	fixture	CDS	1	15	.	+	0	Parent=transcript1

@@ -22,6 +22,10 @@
 
   > Andrews S. FastQC: A Quality Control Tool for High Throughput Sequence Data [Online]. Available at: https://www.bioinformatics.babraham.ac.uk/projects/fastqc/ (2010).
 
+- [fastVEP](https://doi.org/10.64898/2026.04.14.718452)
+
+  > Huang K. fastVEP: A Fast, Comprehensive Variant Effect Predictor Written in Rust. bioRxiv [preprint]. 2026. doi: 10.64898/2026.04.14.718452.
+
 - [Filtlong](https://github.com/rrwick/Filtlong)
 
   > Wick RR. Filtlong: quality filtering tool for long reads.
@@ -50,7 +54,7 @@
 
   > De Coster W, D'Hert S, Schultz DT, Cruts M, Van Broeckhoven C. NanoPack: visualizing and processing long-read sequencing data. Bioinformatics. 2018 Aug 1;34(15):2666-2669. doi: 10.1093/bioinformatics/bty149.
 
-- [SAMtools](https://pubmed.ncbi.nlm.nih.gov/33590861/)
+- [SAMtools and BCFtools](https://pubmed.ncbi.nlm.nih.gov/33590861/)
   > Danecek P, Bonfield JK, Liddle J, Marshall J, Ohan V, Pollard MO, Whitwham A, Keane T, McCarthy SA, Davies RM, Li H. Twelve years of SAMtools and BCFtools. GigaScience. 2021 Feb 16;10(2):giab008. doi: 10.1093/gigascience/giab008. PMID: 33590861; PMCID: PMC7931819.
 
 ## Software packaging/containerisation tools

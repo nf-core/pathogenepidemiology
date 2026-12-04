@@ -14,6 +14,7 @@ include { SAMTOOLS_STATS as SAMTOOLS_STATS_MM2 } from '../modules/nf-core/samtoo
 include { SAMTOOLS_STATS as SAMTOOLS_STATS_BM3 } from '../modules/nf-core/samtools/stats/main'
 include { GATK_MOI } from '../subworkflows/local/gatk_MOI'
 include { PHYLOGENY } from '../subworkflows/local/phylogeny'
+include { ANNOTATION } from '../subworkflows/local/annotation'
 include { BCFTOOLS_STATS } from '../modules/nf-core/bcftools/stats/main'
 //include { HMMIBDRS                             } from '../modules/local/hmmibdrs/main'
 include { MULTIQC } from '../modules/nf-core/multiqc/main'
@@ -54,6 +55,8 @@ workflow PATHOGENEPIDEMIOLOGY {
         params.hosturl,
         params.query_fasta,
         params.host_fasta,
+        params.gff,
+        params.skip_annotation,
         ch_ont_present,
     )
     PREPARE_INTERVALS(
@@ -151,6 +154,19 @@ workflow PATHOGENEPIDEMIOLOGY {
         PREPARE_INTERVALS.out.intervals,
     )
     def varcalls_s = gatk_out.varcalls_s
+
+    //
+    // SUBWORKFLOW: Annotate the cohort variants
+    //
+    if (!params.skip_annotation) {
+        ANNOTATION(
+            varcalls_s,
+            PREPARE_REFERENCES.out.gff,
+            ch_queryfasta,
+            ch_queryfai,
+            params.annotator,
+        )
+    }
 
     // Generate one consensus FASTA per WGS sample from the cohort BCF
     def ch_reference = ch_queryfasta.map { _meta, fasta -> fasta }

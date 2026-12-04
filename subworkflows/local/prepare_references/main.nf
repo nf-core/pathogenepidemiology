@@ -24,6 +24,54 @@ def localReference(value, option) {
     return tuple([id: reference.baseName], reference)
 }
 
+def localGff(value, defaultGff) {
+    def path = value == null ? defaultGff : value
+    if (!(path instanceof CharSequence) || path.contains('://') || !(path ==~ /.+\.(gff|gff3)/)) {
+        error("--gff must be a single local GFF/GFF3 file (.gff or .gff3).")
+    }
+    def gff = file(path, glob: false)
+    if (!gff.isFile() || !java.nio.file.Files.isReadable(gff)) {
+        if (value == null) {
+            error("Cannot read the bundled GFF: ${path}. Supply a matching local GFF/GFF3 with --gff or disable annotation with --skip_annotation.")
+        }
+        error("--gff must be a readable local file: ${path}")
+    }
+    if (!(gff.name ==~ /[A-Za-z0-9_][A-Za-z0-9_.-]*/)) {
+        error("--gff basename must start with a letter, digit or underscore and contain only letters, digits, dots, underscores and hyphens: ${gff.name}")
+    }
+    return tuple([id: gff.baseName], gff)
+}
+
+def gffSeqid(line) {
+    if (line.startsWith('#')) {
+        def region = line =~ /^##sequence-region[ \t]+(\S+)[ \t]+([0-9]+)[ \t]+([0-9]+)[ \t]*$/
+        if (region.matches()) {
+            def start = region.group(2).toBigInteger()
+            def end = region.group(3).toBigInteger()
+            return start > 0 && end >= start ? region.group(1) : null
+        }
+        return null
+    }
+    def columns = line.split('\t', -1)
+    return columns.size() == 9 ? columns[0] : null
+}
+
+def validateGffContigs(gff, fai) {
+    def missing = fai.readLines().collect { line -> line.split('\t', 2)[0] }.toSet()
+    if (!missing) {
+        error("Cannot validate GFF ${gff.name}: query FASTA index ${fai.name} is empty.")
+    }
+    gff.withReader { reader ->
+        reader
+            .lines()
+            .takeWhile { line -> line.trim() != '##FASTA' }
+            .anyMatch { line -> missing.remove(gffSeqid(line)) && missing.isEmpty() }
+    }
+    if (!missing.isEmpty()) {
+        error("GFF ${gff.name} is missing contigs from the query FASTA index ${fai.name}: ${missing.sort().join(', ')}. Supply a matching GFF/GFF3 with --gff or disable annotation with --skip_annotation.")
+    }
+}
+
 // WGET takes metadata, an explicit URL (part of the task cache key), and a suffix.
 def referenceUriToTuple(url) {
     def path = file(file(new URI(url.toString()).path).name)
@@ -36,12 +84,15 @@ workflow PREPARE_REFERENCES {
     hosturl
     query_fasta
     host_fasta
+    gff
+    skip_annotation
     ch_ont_present // emits true once for ONT input, otherwise empty
 
     main:
     // Explicit local files take precedence independently; validate before launching tasks.
     def local_query = query_fasta != null ? localReference(query_fasta, 'query_fasta') : null
     def local_host = host_fasta != null ? localReference(host_fasta, 'host_fasta') : null
+    def annotation_gff = skip_annotation ? null : localGff(gff, "${projectDir}/assets/PlasmoDB-71_Pfalciparum3D7.gff")
     // Detect existing auxiliary files alongside the supplied reference FASTA.
     def auxiliaryFiles = [:]
     if (local_query != null) {
@@ -81,6 +132,12 @@ workflow PREPARE_REFERENCES {
     queryfai = auxiliaryFiles.fai?.exists()
         ? queryfasta.map { meta, fasta -> tuple(meta, auxiliaryFiles.fai) }
         : SAMTOOLS_FAIDX(queryfasta.map { meta, fasta -> tuple(meta, fasta, []) }, false).fai
+    ch_gff = annotation_gff == null
+        ? channel.empty()
+        : queryfai.map { _meta, fai ->
+            validateGffContigs(annotation_gff[1], fai)
+            return annotation_gff
+        }
     querydict = auxiliaryFiles.dict?.exists()
         ? queryfasta.map { meta, fasta -> tuple(meta, auxiliaryFiles.dict) }
         : GATK4_CREATESEQUENCEDICTIONARY(queryfasta).dict
@@ -115,5 +172,6 @@ workflow PREPARE_REFERENCES {
     querydict
     querybwamem3
     hostfasta
+    gff = ch_gff
     ont_index = MINIMAP2_INDEX.out.index.first()
 }

@@ -30,6 +30,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - [NanoPlot and Filtlong](#nanoplot-and-filtlong) - ONT raw read QC and length filtering
 - [BBDuk](#bbduk) - Non-ONT adapter trimming and contaminant filtering
 - [ONT alignment](#ont-alignment) - Competitive mapping and selection of primary parasite alignments
+- [Variant annotation](#variant-annotation) - bcftools csq or fastVEP consequence annotation of the cohort BCF
 - [MultiQC](#multiqc) - Aggregate report describing results and QC from the whole pipeline
 - [Pipeline information](#pipeline-information) - Report metrics generated during the workflow execution
 
@@ -97,6 +98,24 @@ be published by process configuration.
 `FIND_CONCATENATE` orders the original
 parasite and host FASTAs by staged basename, so the combined reference may place
 host records before parasite records.
+
+### Variant annotation
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `annotation/`
+  - `cohort.annotated.bcf.gz`: final cohort BCF annotated with `bcftools csq` (default) or fastVEP.
+  - `cohort.annotated.bcf.gz.csi`: index for the annotated BCF.
+
+</details>
+
+Annotation runs after variant calling and uses the GFF supplied with `--gff`, or
+the bundled P. falciparum GFF when omitted. The GFF must include every contig
+in the query FASTA index.
+Set `--annotator fastvep` to use fastVEP with `--everything`; otherwise
+`bcftools csq` annotates each BCF record independently and writes the `BCSQ`
+field.
 
 ### MultiQC
 
