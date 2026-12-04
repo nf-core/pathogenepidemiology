@@ -1,0 +1,6 @@
+##gff-version 3
+##sequence-region chr1 1 15
+chr1	fixture	protein_coding_gene	1	15	.	+	.	ID=gene1;Name=Tiny;ebi_biotype=protein_coding
+chr1	fixture	mRNA	1	15	.	+	.	ID=transcript1;Parent=gene1;gene_ebi_biotype=protein_coding
+chr1	fixture	exon	1	15	.	+	.	ID=exon1;Parent=transcript1
+chr1	fixture	CDS	1	15	.	+	0	ID=cds1;Parent=transcript1

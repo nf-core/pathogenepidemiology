@@ -20,6 +20,11 @@
                         "git_sha": "b489eb2587cb508cc9eef65c53f04f7419b5f6d9",
                         "installed_by": ["modules"]
                     },
+                    "bcftools/csq": {
+                        "branch": "master",
+                        "git_sha": "b489eb2587cb508cc9eef65c53f04f7419b5f6d9",
+                        "installed_by": ["modules"]
+                    },
                     "bcftools/stats": {
                         "branch": "master",
                         "git_sha": "b489eb2587cb508cc9eef65c53f04f7419b5f6d9",
@@ -68,6 +73,11 @@
                     "fastqc": {
                         "branch": "master",
                         "git_sha": "f3a7fb3aca1320fcd5e607c36c8c3a4133f2680b",
+                        "installed_by": ["modules"]
+                    },
+                    "fastvep/annotate": {
+                        "branch": "master",
+                        "git_sha": "a4d631ef346c1fda93106a54053e95e6d0fca1a2",
                         "installed_by": ["modules"]
                     },
                     "filtlong": {

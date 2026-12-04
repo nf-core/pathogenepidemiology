@@ -9,9 +9,11 @@ nextflow_pipeline {
         when {
             params {
                 skip_phylogeny = false
+                skip_annotation = false
                 input       = "${projectDir}/assets/samplesheet_malaria_wgs.csv"
                 query_fasta = null
                 queryurl    = 'https://raw.githubusercontent.com/nf-core/test-datasets/7dc93bf920aa9d8b87620915900e5bae3b9bf601/data/plasmodium_falciparum/reference/Pf3D7_chr1.fa'
+                gff         = "${projectDir}/assets/pf3d7_chr1_test.gff3"
                 genome      = null
                 def bedUrl = 'https://raw.githubusercontent.com/nf-core/test-datasets/7dc93bf920aa9d8b87620915900e5bae3b9bf601/data/plasmodium_falciparum/reference/Pf3D7_chr1.bed'
                 def localBed = new File("${System.getProperty('java.io.tmpdir')}/Pf3D7_chr1_${UUID.randomUUID()}.bed")
@@ -37,6 +39,8 @@ nextflow_pipeline {
                 "$outputDir/bcftools/ERR10375871.fa",
                 "$outputDir/bcftools/ERR10375886.fa",
                 "$outputDir/varcalls/cohort.bcf.gz",
+                "$outputDir/annotation/cohort.annotated.bcf.gz",
+                "$outputDir/annotation/cohort.annotated.bcf.gz.csi",
                 "$outputDir/mafft/contig_000001.fas",
                 "$outputDir/concatenate/cohort.concatenated.fas",
                 "$outputDir/iqtree/cohort.treefile"

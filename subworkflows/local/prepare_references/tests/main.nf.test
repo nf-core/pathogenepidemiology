@@ -14,7 +14,9 @@ nextflow_workflow {
                 input[1] = 'https://example.invalid/host.fa.gz'
                 input[2] = null
                 input[3] = null
-                input[4] = channel.empty()
+                input[4] = null
+                input[5] = true
+                input[6] = channel.empty()
                 """
             }
         }
@@ -54,7 +56,9 @@ nextflow_workflow {
                 input[1] = null
                 input[2] = '${projectDir}/assets/Plasmodium_falciparum.GCA000002765v3.dna.toplevel.fa'
                 input[3] = null
-                input[4] = channel.empty()
+                input[4] = null
+                input[5] = true
+                input[6] = channel.empty()
                 """
             }
         }
@@ -88,7 +92,9 @@ nextflow_workflow {
                 input[1] = null
                 input[2] = '${projectDir}/assets/Plasmodium_falciparum.GCA000002765v3.dna.toplevel.fa.gz'
                 input[3] = '${projectDir}/assets/Plasmodium_falciparum.GCA000002765v3.dna.toplevel.fa'
-                input[4] = channel.empty()
+                input[4] = null
+                input[5] = true
+                input[6] = channel.empty()
                 """
             }
         }
@@ -117,13 +123,102 @@ nextflow_workflow {
                 input[1] = null
                 input[2] = '${projectDir}/assets/Pf3D7_core.bed'
                 input[3] = null
-                input[4] = channel.empty()
+                input[4] = null
+                input[5] = true
+                input[6] = channel.empty()
                 """
             }
         }
         then {
             assert !workflow.success
             assert workflow.trace.tasks().isEmpty()
+        }
+    }
+
+    [
+        [name: 'bundled GFF accepts a query with only chromosome 1'],
+        [name: 'explicit GFF covers a newly indexed query using features and sequence-region declarations', gff: 'contained.gff3', index: true],
+        [name: 'partially overlapping GFF reports missing query contigs', gff: 'partial.gff3', error: 'GFF partial.gff3 is missing contigs from the query FASTA index query.fa.fai: Pf3D7_02_v3.'],
+        [name: 'missing explicit GFF fails before reference tasks start', gff: 'missing.gff3', error: '--gff must be a readable local file:'],
+        [name: 'skipping annotation accepts a missing GFF and emits no GFF', gff: 'missing.gff3', skip: true],
+    ].each { scenario ->
+        def gff_name = scenario.gff
+        test(scenario.name) {
+            tag 'gff_validation'
+            if (!scenario.index) {
+                options '-stub-run'
+            }
+            when {
+                params {
+                    outdir = "$outputDir"
+                    def fixtures = new File("$outputDir/fixtures").tap { mkdirs() }
+                    def fasta = '>Pf3D7_01_v3\nACGTACGT\n'
+                    def fai = 'Pf3D7_01_v3\t8\t13\t8\t9\n'
+                    if (gff_name != null) {
+                        fasta += '>Pf3D7_02_v3\nTGCATGCA\n'
+                        fai += 'Pf3D7_02_v3\t8\t35\t8\t9\n'
+                    }
+                    new File(fixtures, 'query.fa').text = fasta
+                    if (!scenario.index) {
+                        new File(fixtures, 'query.fa.fai').text = fai
+                    }
+                    def feature = 'source\tgene\t1\t8\t.\t+\t.\tID='
+                    new File(fixtures, 'contained.gff3').text = [
+                        '##gff-version 3',
+                        '##sequence-region Pf3D7_02_v3 1 8',
+                        "Pf3D7_01_v3\t${feature}first",
+                        "extra\t${feature}extra",
+                    ].join('\n') + '\n'
+                    new File(fixtures, 'partial.gff3').text = [
+                        '##gff-version 3',
+                        '##sequence-region Pf3D7_02_v3 8 1',
+                        "Pf3D7_01_v3\t${feature}first",
+                        "pf3d7_02_v3\t${feature}wrong_case",
+                        '##FASTA',
+                        "Pf3D7_02_v3\t${feature}after_fasta",
+                    ].join('\n') + '\n'
+                    test_gff = gff_name == null ? null : new File(fixtures, gff_name).toString()
+                    skip_annotation = scenario.skip ?: false
+                }
+                workflow {
+                    '''
+                    input[0] = null
+                    input[1] = null
+                    input[2] = "${params.outdir}/fixtures/query.fa"
+                    input[3] = null
+                    input[4] = params.test_gff
+                    input[5] = params.skip_annotation
+                    input[6] = channel.empty()
+                    '''
+                }
+            }
+            then {
+                if (scenario.error) {
+                    assert !workflow.success
+                    def error = workflow.errorReport ?: (workflow.stdout + workflow.stderr).join('\n')
+                    assert error.contains(scenario.error)
+                    if (gff_name == 'missing.gff3') {
+                        assert workflow.trace.tasks().isEmpty()
+                    }
+                } else {
+                    assert workflow.success
+                    if (scenario.skip) {
+                        assert workflow.out.gff.isEmpty()
+                    } else {
+                        def expected = gff_name == null
+                            ? file("${projectDir}/assets/PlasmoDB-71_Pfalciparum3D7.gff")
+                            : file("$outputDir/fixtures/$gff_name")
+                        assert workflow.out.gff.size() == 1
+                        def (meta, gff) = workflow.out.gff[0]
+                        assert meta.id == expected.name.replaceFirst(/\.gff3?$/, '')
+                        assert file(gff) == expected
+                        if (scenario.index) {
+                            assert workflow.trace.tasks().count { it.name.contains(':SAMTOOLS_FAIDX') } == 1
+                            assert file(workflow.out.queryfai[0][1]).readLines()*.split('\t')*.first() == ['Pf3D7_01_v3', 'Pf3D7_02_v3']
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -147,7 +242,9 @@ nextflow_workflow {
                 input[1] = null
                 input[2] = fixtures.resolve('z_parasite.fa').toString()
                 input[3] = fixtures.resolve('a_host.fa').toString()
-                input[4] = channel.of(true)
+                input[4] = null
+                input[5] = true
+                input[6] = channel.of(true)
                 '''
             }
         }
@@ -181,7 +278,9 @@ nextflow_workflow {
                 input[1] = null
                 input[2] = fixtures.resolve('z_parasite.fa').toString()
                 input[3] = fixtures.resolve('a_host.fa').toString()
-                input[4] = channel.of(true)
+                input[4] = null
+                input[5] = true
+                input[6] = channel.of(true)
                 '''
             }
         }

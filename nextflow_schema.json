@@ -25,6 +25,25 @@
                     "description": "Skip phylogenetic analysis.",
                     "fa_icon": "fas fa-sitemap"
                 },
+                "skip_annotation": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Skip variant annotation.",
+                    "fa_icon": "fas fa-tags"
+                },
+                "annotator": {
+                    "type": "string",
+                    "default": "bcftools",
+                    "enum": ["bcftools", "fastvep"],
+                    "description": "Annotator used for the final cohort BCF. bcftools annotates each BCF record independently; fastvep requires amd64 and annotates an uncompressed VCF before returning to BCF.",
+                    "fa_icon": "fas fa-tags"
+                },
+                "gff": {
+                    "type": "string",
+                    "format": "file-path",
+                    "description": "Local .gff or .gff3 annotation resource matching the query reference. Defaults to the bundled P. falciparum GFF. Ignored when annotation is skipped. Basename must be shell-safe.",
+                    "fa_icon": "far fa-file-code"
+                },
                 "query_fasta": {
                     "type": "string",
                     "format": "file-path",

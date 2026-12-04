@@ -22,6 +22,7 @@ nextflow_pipeline {
             // Compare Picard duplicate metrics while ignoring only the runtime timestamp
             def dup_metrics_files = getAllFilesFromDir(params.outdir, include: ['**/*.dup.metrics'])
             assert workflow.success
+            assert !new File("$outputDir/annotation/cohort.annotated.bcf.gz").exists()
             assertAll(
                 { assert snapshot(
                     // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
