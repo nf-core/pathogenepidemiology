@@ -110,6 +110,43 @@ when neither a local host file nor a host URL is supplied, an empty path value
 skips the host download. Use distinct parasite and host reference basenames
 after decompression to avoid staging and publication collisions.
 
+### Variant annotation
+
+When annotation is enabled, the pipeline annotates the final cohort BCF with
+`bcftools csq` by default (`--annotator bcftools`). Use `--annotator fastvep` to run fastVEP with
+`--everything` instead; only one annotator runs in each execution. Use
+`--gff /path/annotation.gff3` to supply a local GFF/GFF3 resource. When omitted,
+the pipeline uses the bundled P. falciparum GFF, `assets/PlasmoDB-71_Pfalciparum3D7.gff`.
+Use a GFF for the same assembly as the query reference. When annotation is enabled,
+every query FASTA index contig name must appear exactly as a sequence ID in a
+feature or `##sequence-region` declaration in the selected GFF. The GFF
+can contain extra contigs. If any query contigs are missing, supply a GFF that
+matches the query reference with `--gff` or disable annotation and this check
+with `--skip_annotation`.
+
+The contig check only verifies sequence IDs. A `##sequence-region` declaration
+can pass without any feature records, and missing features cannot receive
+feature-based consequences. The annotators also have GFF parser and feature
+type limitations, so a matching contig does not guarantee that all features
+are recognised or annotated. Check the GFF and annotator output for the features
+needed for your analysis.
+
+The bundled filename identifies PlasmoDB release 71 for P. falciparum 3D7.
+The candidate release source is
+`https://plasmodb.org/common/downloads/release-71/Pfalciparum3D7/gff/data/PlasmoDB-71_Pfalciparum3D7.gff`.
+
+`bcftools csq` reads the BCF directly and predicts
+consequences per record (`--local-csq`), so unphased calls do not require
+inferred haplotypes. It does not predict the combined effect of multiple
+records on a haplotype. The default `bcftools csq` translation uses the standard
+genetic code (table 1), whereas P. falciparum mitochondrial genes use table 4.
+Mitochondrial coding consequences can therefore be incorrect; assess them
+separately with a method that uses the appropriate genetic code. fastVEP
+requires an amd64 (x86-64) runtime with the provided environments. It annotates an uncompressed VCF before conversion
+back to BCF.
+Annotation runs after variant calling and writes
+`<outdir>/annotation/cohort.annotated.bcf.gz` with its `.csi` index.
+
 ### Intervals
 
 Use the optional `--intervals` parameter to select a BED for ONT and short-read
