@@ -39,7 +39,13 @@ and is passed unchanged to SAMtools. An overlapping
 alignment is retained untrimmed; off-core and host alignments are excluded.
 There is no MAPQ cutoff.
 This is an alignment-based selection, not a guarantee that retained reads
-contain no host sequence. No host-depleted FASTQ or ONT variant calls are produced.
+contain no host sequence. The pipeline does not produce host-depleted FASTQ.
+
+### ONT variant calling
+
+DeepVariant runs automatically on `OXFORD_NANOPORE` samples with `library_strategy` set to `WGS`. It uses the diploid `ONT_R104` model for R10.4 reads and requires a container profile with the DeepVariant image. Conda does not support this module. Variant calling is not supported for `AMPLICON` samples, which stop after alignment and QC.
+
+For phylogeny, the pipeline uses the indexed BCF for each sample's platform and library strategy cohort. `bcftools consensus --sample` selects each sample's genotypes without depth or interval masking. Positions without a called variant retain the reference sequence.
 
 For `ILLUMINA` and `DNBSEQ`, the pipeline runs FastQC and invokes the local
 `bbduk_custom` module twice under
@@ -144,8 +150,10 @@ Mitochondrial coding consequences can therefore be incorrect; assess them
 separately with a method that uses the appropriate genetic code. fastVEP
 requires an amd64 (x86-64) runtime with the provided environments. It annotates an uncompressed VCF before conversion
 back to BCF.
+The pipeline keeps platform and library strategy cohorts separate for annotation and phylogeny. bcftools merges ONT sample VCFs within the ONT cohort. The merge does not jointly genotype the samples or infer reference genotypes at sites absent from an input. Short-read cohort BCFs pass through unchanged.
+
 Annotation runs after variant calling and writes
-`<outdir>/annotation/cohort.annotated.bcf.gz` with its `.csi` index.
+`<outdir>/annotation/<platform>_<strategy>.annotated.bcf.gz` with its `.csi` index for each cohort.
 
 ### Intervals
 
@@ -153,8 +161,7 @@ Use the optional `--intervals` parameter to select a BED for ONT and short-read
 core filtering, short-read coverage and variant calling. If neither the
 command line nor the active configuration sets `intervals`, the pipeline uses
 `assets/Pf3D7_core.bed`, not the whole reference. For a different query
-reference, provide a matching BED. The same BED is split by contig for
-variant-calling scatter.
+reference, provide a matching BED. GATK splits the BED by contig for both WGS calling tracks.
 
 ```bash
 nextflow run main.nf --intervals /path/selected.bed

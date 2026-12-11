@@ -13,6 +13,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
+    [id: 'cohort'],
     ['sampleB', 'sampleA'],
     [
         file("${projectDir}/modules/local/split_consensus_contigs/tests/data/sampleB.fa"),
@@ -28,7 +29,8 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 {
-                    def outputs = process.out.contigs[0].sort { path(it).fileName.toString() }
+                    assert process.out.contigs[0][0] == [id: 'cohort']
+                    def outputs = process.out.contigs[0][1].sort { path(it).fileName.toString() }
 
                     assert outputs.collect { path(it).fileName.toString() } == [
                         'contig_000001.fa',

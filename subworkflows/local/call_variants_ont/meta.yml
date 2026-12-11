@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: call_variants_ont
+description: Call ONT WGS variants with DeepVariant and return an indexed VCF per sample.
+keywords:
+  - nanopore
+  - variant calling
+components:
+  - deepvariant/rundeepvariant
+  - bcftools/concat
+input:
+  - ch_bam_bai:
+      description: "Sample alignments: [ val(meta), path(bam), path(bai) ]."
+  - ch_queryfasta:
+      description: "Query reference: [ val(meta), path(fasta) ]."
+  - ch_queryfai:
+      description: "Query FASTA index: [ val(meta), path(fai) ]."
+  - ch_intervals:
+      description: "Prepared calling intervals: [ val(meta), path(bed) ]."
+output:
+  - variants:
+      description: "Per-sample variants: [ val(meta), path(vcf), path(csi) ]."
+authors: []
