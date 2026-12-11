@@ -9,6 +9,8 @@ include { PREPARE_INTERVALS } from '../subworkflows/local/prepare_intervals/main
 include { PREPROCESS_READS } from '../subworkflows/local/preprocess_reads'
 include { MINIMAP2_ALIGN } from '../modules/nf-core/minimap2/align/main'
 include { SAMTOOLS_VIEW as SAMTOOLS_VIEW_ONT } from '../modules/nf-core/samtools/view/main'
+include { CALL_VARIANTS_ONT } from '../subworkflows/local/call_variants_ont/main'
+include { PREPARE_COHORT } from '../subworkflows/local/prepare_cohort/main'
 include { BWAMEM3_MEM } from '../modules/nf-core/bwamem3/mem/main'
 include { SAMTOOLS_STATS as SAMTOOLS_STATS_MM2 } from '../modules/nf-core/samtools/stats/main'
 include { SAMTOOLS_STATS as SAMTOOLS_STATS_BM3 } from '../modules/nf-core/samtools/stats/main'
@@ -110,28 +112,28 @@ workflow PATHOGENEPIDEMIOLOGY {
     )
 
     // Minimap2 stats input
-    def ch_mm2stats_input = SAMTOOLS_VIEW_ONT.out.bam
+    def ch_ont_bam_bai = SAMTOOLS_VIEW_ONT.out.bam
         .join(SAMTOOLS_VIEW_ONT.out.bai, by: 0)
         .map { meta, bam, bai -> [meta, bam, bai] }
 
-    // Variant calling of long reads
-    //varcalls_l = // CLAIR3 removed, to be replaced as per issue #4
+    def ch_ont_variants = CALL_VARIANTS_ONT(
+        ch_ont_bam_bai,
+        ch_queryfasta,
+        ch_queryfai,
+        PREPARE_INTERVALS.out.intervals,
+    ).variants
 
     //
     // SHORT READ TRACK - ALIGNMENT + VAR CALLING
     //
 
-    // Filter long reads out
-    def ch_samples_s = PREPROCESS_READS.out.reads_clean.filter { meta, _reads -> meta.instrument_platform in ['ILLUMINA', 'DNBSEQ'] }
-
     // Alignment of short reads
-    def bwamem3_index = PREPARE_REFERENCES.out.querybwamem3
     def aligned_s = BWAMEM3_MEM(
-        ch_samples_s,
-        bwamem3_index,
+        PREPROCESS_READS.out.reads_clean,
+        PREPARE_REFERENCES.out.querybwamem3,
         ch_queryfasta,
         true, // sort the bam for gatk
-        "bai"
+        "bai",
     )
 
     // BWA-MEM3 stats input
@@ -154,13 +156,14 @@ workflow PATHOGENEPIDEMIOLOGY {
         PREPARE_INTERVALS.out.intervals,
     )
     def varcalls_s = gatk_out.varcalls_s
+    def ch_cohort_variants = PREPARE_COHORT(varcalls_s, ch_ont_variants).variants
 
     //
     // SUBWORKFLOW: Annotate the cohort variants
     //
     if (!params.skip_annotation) {
         ANNOTATION(
-            varcalls_s,
+            ch_cohort_variants,
             PREPARE_REFERENCES.out.gff,
             ch_queryfasta,
             ch_queryfai,
@@ -168,20 +171,31 @@ workflow PATHOGENEPIDEMIOLOGY {
         )
     }
 
-    // Generate one consensus FASTA per WGS sample from the cohort BCF
-    def ch_reference = ch_queryfasta.map { _meta, fasta -> fasta }
-    def ch_consensus_input = varcalls_s
-        .combine(ch_wgs_bam_s.map { meta, _bam -> meta })
-        .combine(ch_reference)
-        .map { cohort_meta, bcf, csi, sample_meta, fasta ->
-            [sample_meta, bcf, csi, fasta, []]
-        }
     if (!params.skip_phylogeny) {
-        def phylogeny_s = PHYLOGENY(ch_consensus_input, ch_queryfai)
+        def ch_sample_meta = ch_wgs_bam_s
+            .map { meta, _bam -> meta }
+            .mix(ch_ont_variants.map { meta, _vcf, _index -> meta })
+            .map { meta ->
+                def cohort_id = "${meta.instrument_platform}_${meta.library_strategy}".toString()
+                tuple(cohort_id, meta + [cohort_id: cohort_id])
+            }
+        def ch_consensus_input = ch_cohort_variants
+            .map { meta, bcf, csi -> tuple(meta.id.toString(), bcf, csi) }
+            .combine(ch_sample_meta, by: 0)
+            .map { cohort_id, bcf, csi, sample_meta -> tuple(cohort_id, tuple(sample_meta, bcf, csi)) }
+            .groupTuple()
+            .flatMap { _cohort_id, samples ->
+                samples.collect { sample_meta, bcf, csi -> tuple(sample_meta + [cohort_size: samples.size()], bcf, csi) }
+            }
+            .combine(ch_queryfasta.map { _meta, fasta -> fasta })
+            .map { sample_meta, bcf, csi, fasta ->
+                tuple(sample_meta, bcf, csi, fasta, [])
+            }
+        PHYLOGENY(ch_consensus_input, ch_queryfai)
     }
 
     def ch_bcftools_stats = BCFTOOLS_STATS(
-        varcalls_s, // [meta, bcf, csi]
+        ch_cohort_variants, // [meta, bcf, csi]
         [[:], []], // regions
         [[:], []], // targets
         [[:], []], // samples
@@ -190,7 +204,6 @@ workflow PATHOGENEPIDEMIOLOGY {
     )
 
 
-    // TODO: MERGE varcalls_l AND varcalls_s CHANNELS // maybe fixed because a new channel can be made from a dir with all
 /*
     varcalls = varcalls_s
 
@@ -217,7 +230,7 @@ workflow PATHOGENEPIDEMIOLOGY {
     // samtools stats reference: tuple val(meta2), path(fasta), path(fai)
     def statsrefs = ch_queryfasta.map { meta, fasta -> tuple(meta, fasta, ch_queryfai.val[1]) }
 
-    def ch_mm2stats = SAMTOOLS_STATS_MM2(ch_mm2stats_input, statsrefs)
+    def ch_mm2stats = SAMTOOLS_STATS_MM2(ch_ont_bam_bai, statsrefs)
     def ch_bm3stats = SAMTOOLS_STATS_BM3(ch_bm3stats_input, statsrefs)
 
     ch_multiqc_files = ch_multiqc_files.mix(
