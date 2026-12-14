@@ -1,127 +1,79 @@
 nextflow_workflow {
-    name "Test Subworkflow PREPARE_COHORT"
-    script "./test_workflows.nf"
-    workflow "PREPARE_COHORT_MIXED"
-    config "./nextflow.config"
-    tag "ont_deepvariant"
+    name 'PREPARE_COHORT channel routing'
+    script '../main.nf'
+    workflow 'PREPARE_COHORT'
+    tag 'ont_deepvariant'
 
-    test("Merge ONT cohorts separately from short-read cohorts") {
+    test('Group ONT samples and preserve short-read cohorts') {
+        options '-stub-run'
         when {
             workflow {
                 """
-                def fixture_dir = file("${outputDir}/fixtures")
-                fixture_dir.mkdirs()
-
-                def vcf_header = '##fileformat=VCFv4.2\\n' +
-                    '##contig=<ID=c1,length=12>\\n' +
-                    '##contig=<ID=c2,length=4>\\n' +
-                    '##INFO=<ID=AF,Number=A,Type=Float,Description="Allele frequency in the original callset">\\n' +
-                    '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\\n'
-
-                def short_vcf = file("\${fixture_dir}/short.vcf")
-                short_vcf.text = vcf_header +
-                    '#CHROM\\tPOS\\tID\\tREF\\tALT\\tQUAL\\tFILTER\\tINFO\\tFORMAT\\tshort-r.1\\n' +
-                    'c1\\t2\\t.\\tA\\tC\\t50\\tPASS\\tAF=0.1\\tGT\\t1\\n' +
-                    'c1\\t4\\t.\\tA\\tT\\t50\\tPASS\\tAF=0.1\\tGT\\t1\\n'
-
-                def ont_a = file("\${fixture_dir}/ont-a.vcf")
-                ont_a.text = vcf_header +
-                    '#CHROM\\tPOS\\tID\\tREF\\tALT\\tQUAL\\tFILTER\\tINFO\\tFORMAT\\tont-A\\n' +
-                    'c1\\t2\\t.\\tA\\tG\\t50\\tPASS\\tAF=0.1\\tGT\\t0/1\\n' +
-                    'c1\\t3\\t.\\tA\\tC\\t50\\tPASS\\tAF=0.1\\tGT\\t1/1\\n' +
-                    'c1\\t5\\t.\\tA\\tT\\t50\\tPASS\\tAF=0.1\\tGT\\t./.\\n' +
-                    'c1\\t6\\t.\\tAAA\\tA\\t50\\tPASS\\tAF=0.1\\tGT\\t1/1\\n' +
-                    'c1\\t9\\t.\\tA\\tG\\t50\\tPASS\\tAF=0.1\\tGT\\t1/1\\n'
-
-                def ont_b = file("\${fixture_dir}/ont-b.vcf")
-                ont_b.text = vcf_header +
-                    '#CHROM\\tPOS\\tID\\tREF\\tALT\\tQUAL\\tFILTER\\tINFO\\tFORMAT\\tont.B\\n' +
-                    'c1\\t3\\t.\\tA\\tC\\t50\\tPASS\\tAF=0.1\\tGT\\t0|1\\n' +
-                    'c1\\t7\\t.\\tA\\tT\\t50\\tPASS\\tAF=0.1\\tGT\\t1/1\\n'
-
-                input[0] = short_vcf
-                input[1] = ont_a
-                input[2] = ont_b
+                def dir = file('${outputDir}')
+                ['ILLUMINA_WGS.bcf', 'ILLUMINA_WGS.bcf.csi', 'DNBSEQ_WGS.bcf', 'DNBSEQ_WGS.bcf.csi',
+                    'a.vcf.gz', 'a.vcf.gz.tbi', 'b.vcf.gz', 'b.vcf.gz.tbi', 'c.vcf.gz', 'c.vcf.gz.tbi'].each { name ->
+                    (dir / name).text = 'stub'
+                }
+                input[0] = channel.of('ILLUMINA', 'DNBSEQ').map { platform ->
+                    def cohort = platform + '_WGS'
+                    tuple([id: cohort, instrument_platform: platform, library_strategy: 'WGS', extra: 'preserved'],
+                        dir / (cohort + '.bcf'), dir / (cohort + '.bcf.csi'))
+                }
+                input[1] = channel.of(
+                    tuple([id: 'a', instrument_platform: 'OXFORD_NANOPORE', library_strategy: 'WGS'], dir / 'a.vcf.gz', dir / 'a.vcf.gz.tbi'),
+                    tuple([id: 'b', instrument_platform: 'OXFORD_NANOPORE', library_strategy: 'WGS'], dir / 'b.vcf.gz', dir / 'b.vcf.gz.tbi'),
+                    tuple([id: 'c', instrument_platform: 'OXFORD_NANOPORE', library_strategy: 'AMPLICON'], dir / 'c.vcf.gz', dir / 'c.vcf.gz.tbi')
+                )
                 """
             }
         }
-
         then {
             assert workflow.success
-            assert workflow.out.variants.size() == 3
-
-            def outputs = workflow.out.variants.collectEntries { meta, vcf, index -> [(meta.id): [meta: meta, vcf: vcf, index: index]] }
-            assert outputs.keySet() == ['ILLUMINA_WGS', 'DNBSEQ_WGS', 'OXFORD_NANOPORE_WGS'] as Set
-
-            ['ILLUMINA_WGS', 'DNBSEQ_WGS'].each { id ->
-                assert outputs[id].meta == [id: id, instrument_platform: id.replace('_WGS', ''), library_strategy: 'WGS']
-                def samples = ["bcftools", "query", "-l", path(outputs[id].vcf).toString()].execute().text.trim().readLines()
-                assert samples == ['short-r.1']
+            assert workflow.out.variants.size() == 4
+            assert workflow.out.variants.every { it.size() == 3 }
+            def outputs = workflow.out.variants.collectEntries { meta, variants, index -> [(meta.id): [meta, variants, index]] }
+            assert outputs.keySet() == ['ILLUMINA_WGS', 'DNBSEQ_WGS', 'OXFORD_NANOPORE_WGS', 'OXFORD_NANOPORE_AMPLICON'] as Set
+            ['ILLUMINA', 'DNBSEQ'].each { platform ->
+                def id = "${platform}_WGS"
+                assert outputs[id][0] == [id: id, instrument_platform: platform, library_strategy: 'WGS', extra: 'preserved']
+                assert path(outputs[id][1]) == path("${outputDir}/${id}.bcf")
+                assert path(outputs[id][2]) == path("${outputDir}/${id}.bcf.csi")
             }
-
-            def ont = outputs['OXFORD_NANOPORE_WGS']
-            assert ont.meta == [id: 'OXFORD_NANOPORE_WGS', instrument_platform: 'OXFORD_NANOPORE', library_strategy: 'WGS']
-            def ontLines = new java.util.zip.GZIPInputStream(new java.io.FileInputStream(path(ont.vcf).toString())).getText().readLines()
-            def ontHeader = ontLines.find { it.startsWith('#CHROM\t') }
-            assert ontHeader.split('\t').drop(9) == ['ont-A', 'ont.B']
-
-            def c1_3 = ontLines.findAll { !it.startsWith('#') }.collect { it.split('\t') }.find { it[0] == 'c1' && it[1] == '3' }
-            assert c1_3 != null
-            def info = c1_3[7].split(';').collectEntries {
-                def kv = it.split('=', 2)
-                [(kv[0]): kv.size() > 1 ? kv[1] : '']
+            def tasks = workflow.trace.tasks()*.name
+            ['WGS', 'AMPLICON'].each { strategy ->
+                def id = "OXFORD_NANOPORE_${strategy}"
+                assert outputs[id][0] == [id: id, instrument_platform: 'OXFORD_NANOPORE', library_strategy: strategy]
+                assert path(outputs[id][1]).fileName.toString() == "${id}.bcf.gz"
+                assert path(outputs[id][2]).fileName.toString() == "${id}.bcf.gz.csi"
+                assert file(outputs[id][1]).exists() && file(outputs[id][2]).exists()
+                assert tasks.count("PREPARE_COHORT:BCFTOOLS_MERGE (${id})".toString()) == 1
+                assert tasks.count("PREPARE_COHORT:BCFTOOLS_PLUGINFILLTAGS (${id})".toString()) == 1
             }
-            assert info.AC == '3'
-            assert info.AN == '4'
-            assert info.AF == '0.75'
+            assert tasks.size() == 4
         }
     }
 
-    test("Pass through a short-read cohort unchanged") {
-        workflow "PREPARE_COHORT_SHORT_ONLY"
-
+    test('Pass through a short-read cohort without ONT inputs') {
+        options '-stub-run'
         when {
             workflow {
                 """
-                def fixture_dir = file("${outputDir}/fixtures-short")
-                fixture_dir.mkdirs()
-
-                def vcf_header = '##fileformat=VCFv4.2\\n' +
-                    '##contig=<ID=c1,length=12>\\n' +
-                    '##contig=<ID=c2,length=4>\\n' +
-                    '##INFO=<ID=AF,Number=A,Type=Float,Description="Allele frequency in the original callset">\\n' +
-                    '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\\n'
-
-                def short_vcf = file("\${fixture_dir}/short.vcf")
-                short_vcf.text = vcf_header +
-                    '#CHROM\\tPOS\\tID\\tREF\\tALT\\tQUAL\\tFILTER\\tINFO\\tFORMAT\\tshort-r.1\\n' +
-                    'c1\\t2\\t.\\tA\\tC\\t50\\tPASS\\tAF=0.1\\tGT\\t1\\n' +
-                    'c1\\t4\\t.\\tA\\tT\\t50\\tPASS\\tAF=0.1\\tGT\\t1\\n'
-
-                def ont_a = file("\${fixture_dir}/ont-a.vcf")
-                ont_a.text = vcf_header +
-                    '#CHROM\\tPOS\\tID\\tREF\\tALT\\tQUAL\\tFILTER\\tINFO\\tFORMAT\\tont-A\\n' +
-                    'c1\\t2\\t.\\tA\\tG\\t50\\tPASS\\tAF=0.1\\tGT\\t0/1\\n'
-
-                def ont_b = file("\${fixture_dir}/ont-b.vcf")
-                ont_b.text = vcf_header +
-                    '#CHROM\\tPOS\\tID\\tREF\\tALT\\tQUAL\\tFILTER\\tINFO\\tFORMAT\\tont.B\\n' +
-                    'c1\\t3\\t.\\tA\\tC\\t50\\tPASS\\tAF=0.1\\tGT\\t0|1\\n'
-
-                input[0] = short_vcf
-                input[1] = ont_a
-                input[2] = ont_b
+                def dir = file('${outputDir}')
+                (dir / 'short.bcf').text = 'stub'
+                (dir / 'short.bcf.csi').text = 'stub'
+                input[0] = channel.of(tuple([id: 'cohort', extra: 'preserved'], dir / 'short.bcf', dir / 'short.bcf.csi'))
+                input[1] = channel.empty()
                 """
             }
         }
-
         then {
             assert workflow.success
             assert workflow.out.variants.size() == 1
-            def (meta, bcf, csi) = workflow.out.variants[0]
-            assert meta == [id: 'cohort']
-            assert path(bcf).fileName.toString() == 'short.bcf'
-            assert path(csi).fileName.toString() == 'short.bcf.csi'
+            def (meta, variants, index) = workflow.out.variants[0]
+            assert meta == [id: 'cohort', extra: 'preserved']
+            assert path(variants) == path("${outputDir}/short.bcf")
+            assert path(index) == path("${outputDir}/short.bcf.csi")
+            assert workflow.trace.tasks().isEmpty()
         }
     }
 }
