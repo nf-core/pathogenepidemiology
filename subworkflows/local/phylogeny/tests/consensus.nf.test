@@ -6,8 +6,8 @@ nextflow_process {
 
     // data/two_samples.vcf.gz holds two haploid samples on the sarscov2 genome:
     //   MT192765.1  100  A>G  sample_a=1  sample_b=0
-    //   MT192765.1  200  C>T  sample_a=0  sample_b=1
-    test("Each consensus uses the genotype of the sample named in meta.id") {
+    //   MT192765.1  200  C>T  sample_a=.  sample_b=1 (missing genotype becomes N)
+    test("Each consensus uses the sample genotype and encodes missing genotypes as N") {
         when {
             process {
                 """
@@ -28,7 +28,7 @@ nextflow_process {
             }
             assertAll(
                 { assert process.success },
-                { assert bases == [sample_a: 'GC', sample_b: 'AT'] }
+                { assert bases == [sample_a: 'GN', sample_b: 'AT'] }
             )
         }
     }
