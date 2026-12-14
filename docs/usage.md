@@ -75,6 +75,9 @@ corresponding `queryurl` or `hosturl` download; omitting either file retains
 that URL's configured default. Make sure the configured host is correct
 for your samples.
 
+`--fasta` and the FASTA selected by `--genome` do not select the query reference.
+Use `--query_fasta` or `--queryurl` instead.
+
 Each parameter accepts one existing file with extension `.fa`, `.fasta` or
 `.fna`, optionally compressed with gzip (`.gz`). Local file basenames must start
 with a letter, digit or underscore and contain only ASCII letters, digits, dots,

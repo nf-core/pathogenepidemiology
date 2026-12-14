@@ -103,7 +103,7 @@ host records before parasite records.
 
 ### ONT variant calling
 
-- `deepvariant/<sample_id>.vcf.gz`: DeepVariant calls from the prepared calling intervals. The pipeline gathers sharded calls in query reference order.
+- `deepvariant/<sample_id>.vcf.gz`: DeepVariant calls from the prepared calling intervals. The pipeline gathers sharded calls using the filename ordering applied by the bcftools concat wrapper. This order may differ from the contig order in the query reference index.
 - `deepvariant/<sample_id>.vcf.gz.csi`: Index for the sample VCF.
 
 ### Variant annotation
