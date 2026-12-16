@@ -38,8 +38,9 @@ nextflow_workflow {
             assert workflow.out.varcalls_s.size() == 1
             assert workflow.out.varcalls_s[0][0] == [id: 'cohort']
             assert workflow.trace.tasks().count { it.name.contains('GATK_MOI:BCFTOOLS_CONCAT (') } == 1
-            assert file(workflow.out.varcalls_s[0][1]).name == 'cohort.bcf.gz'
-            assert file(workflow.out.varcalls_s[0][2]).name == 'cohort.bcf.gz.csi'
+            assert workflow.trace.tasks().count { it.name.contains('GATK_MOI:BCFTOOLS_NORM (') } == 1
+            assert file(workflow.out.varcalls_s[0][1]).name == 'cohort_norm.vcf.gz'
+            assert file(workflow.out.varcalls_s[0][2]).name == 'cohort_norm.vcf.gz.csi'
             [workflow.out.insert_size_metrics, workflow.out.mosdepth_summary, workflow.out.mosdepth_global].each { channel ->
                 assert channel.collect { it[0].id }.sort() == ['sample1', 'sample2']
             }
