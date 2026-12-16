@@ -3,15 +3,15 @@
 // STATUS: draft scaffold -- wires the full chain (CleanSam -> ... -> ApplyVQSR)
 
 
-include { GATK4_CLEANSAM                                     } from '../../../modules/nf-core/gatk4/cleansam/main'
-include { PICARD_SORTSAM                                     } from '../../../modules/nf-core/picard/sortsam/main'
-include { GATK4_MARKDUPLICATES_CUSTOM                        } from '../../../modules/local/gatk4/markduplicates_custom/main'
-include { MOSDEPTH                                           } from '../../../modules/nf-core/mosdepth/main'
-include { PICARD_COLLECTINSERTSIZEMETRICS                    } from '../../../modules/nf-core/picard/collectinsertsizemetrics/main'
-include { GATK4_HAPLOTYPECALLER                              } from '../../../modules/nf-core/gatk4/haplotypecaller/main'
-include { GATK4_GENOMICSDBIMPORT                             } from '../../../modules/nf-core/gatk4/genomicsdbimport/main'
-include { GATK4_GENOTYPEGVCFS                                } from '../../../modules/nf-core/gatk4/genotypegvcfs/main'
-include { BCFTOOLS_CONCAT                                    } from '../../../modules/nf-core/bcftools/concat/main'
+include { GATK4_CLEANSAM } from '../../../modules/nf-core/gatk4/cleansam/main'
+include { PICARD_SORTSAM } from '../../../modules/nf-core/picard/sortsam/main'
+include { GATK4_MARKDUPLICATES_CUSTOM } from '../../../modules/local/gatk4/markduplicates_custom/main'
+include { MOSDEPTH } from '../../../modules/nf-core/mosdepth/main'
+include { PICARD_COLLECTINSERTSIZEMETRICS } from '../../../modules/nf-core/picard/collectinsertsizemetrics/main'
+include { GATK4_HAPLOTYPECALLER } from '../../../modules/nf-core/gatk4/haplotypecaller/main'
+include { GATK4_GENOMICSDBIMPORT } from '../../../modules/nf-core/gatk4/genomicsdbimport/main'
+include { GATK4_GENOTYPEGVCFS } from '../../../modules/nf-core/gatk4/genotypegvcfs/main'
+include { BCFTOOLS_CONCAT } from '../../../modules/nf-core/bcftools/concat/main'
 include {
     GATK4_VARIANTRECALIBRATOR as GATK4_VARRECAL_INDELS
 } from '../../../modules/nf-core/gatk4/variantrecalibrator/main'
@@ -94,12 +94,14 @@ workflow GATK_MOI {
 
     ch_gdbi_input = GATK4_HAPLOTYPECALLER.out.vcf
         .join(GATK4_HAPLOTYPECALLER.out.tbi, by: 0)
-        .map { meta, vcf, tbi -> tuple([id: meta.chr], vcf, tbi) }
+        .map { meta, vcf, tbi -> tuple([meta.instrument_platform, meta.library_strategy, meta.chr], vcf, tbi) }
         .groupTuple(by: 0)
-        .join(ch_intervals, by: 0)
-        .map { interval_meta, vcfs, tbis, interval ->
+        .map { key, vcfs, tbis -> tuple(key[2], key[0], key[1], vcfs, tbis) }
+        .combine(ch_intervals.map { meta, interval -> tuple(meta.id, interval) }, by: 0)
+        .map { interval_id, platform, strategy, vcfs, tbis, interval ->
+            def cohort_id = "${platform}_${strategy}"
             tuple(
-                interval_meta,
+                [id: "${cohort_id}__${interval_id}", instrument_platform: platform, library_strategy: strategy, chr: interval_id],
                 vcfs,
                 tbis,
                 interval,
@@ -124,8 +126,7 @@ workflow GATK_MOI {
         [[:], []],
     )
 
-    ch_vcf_with_index = GATK4_GENOTYPEGVCFS.out.vcf
-        .join(GATK4_GENOTYPEGVCFS.out.tbi, by: 0)
+    ch_vcf_with_index = GATK4_GENOTYPEGVCFS.out.vcf.join(GATK4_GENOTYPEGVCFS.out.tbi, by: 0)
 
     // Preserve the existing VQSR size gate, but retain smaller VCFs unrecalibrated.
     ch_raw_vcf = ch_vcf_with_index.filter { _meta, vcf, _tbi -> vcf.size() > 8000 }
@@ -175,11 +176,12 @@ workflow GATK_MOI {
 
     ch_vqsr_output = GATK4_VQSR_SNPS.out.vcf.join(GATK4_VQSR_SNPS.out.tbi, by: 0)
 
-    ch_cohort = ch_vqsr_output.mix(ch_bypass_vcf)
-        .collect(flat: false)
-        .map { items ->
-            tuple([id: 'cohort'], items.collect { item -> item[1] }, items.collect { item -> item[2] })
+    ch_cohort = ch_vqsr_output
+        .mix(ch_bypass_vcf)
+        .map { meta, vcf, tbi ->
+            tuple([id: "${meta.instrument_platform}_${meta.library_strategy}", instrument_platform: meta.instrument_platform, library_strategy: meta.library_strategy], vcf, tbi)
         }
+        .groupTuple(by: 0)
 
     // The nf-core wrapper sorts the original VCF filenames lexicographically.
     BCFTOOLS_CONCAT(ch_cohort)
@@ -187,8 +189,8 @@ workflow GATK_MOI {
     varcalls_s = BCFTOOLS_CONCAT.out.vcf.join(BCFTOOLS_CONCAT.out.index, by: 0)
 
     emit:
-    varcalls_s          = varcalls_s
+    varcalls_s = varcalls_s
     insert_size_metrics = ch_insert_metrics
-    mosdepth_summary    = ch_mosdepth_sum
-    mosdepth_global     = ch_mosdepth_glob
+    mosdepth_summary = ch_mosdepth_sum
+    mosdepth_global = ch_mosdepth_glob
 }

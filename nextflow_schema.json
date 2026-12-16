@@ -16,7 +16,7 @@
                     "format": "file-path",
                     "exists": true,
                     "pattern": "^.+\\.bed$",
-                    "description": "Optional local uncompressed BED matching the query reference, used unchanged for ONT and short-read core filtering and short-read coverage, and split by GATK into one calling BED per contig. Defaults to projectDir/assets/Pf3D7_core.bed; basename must be shell-safe.",
+                    "description": "Optional local uncompressed BED matching the query reference, used unchanged for core filtering and coverage. GATK splits it into one calling BED per contig for both ONT and short-read WGS. Defaults to projectDir/assets/Pf3D7_core.bed; basename must be shell-safe.",
                     "fa_icon": "far fa-file-code"
                 },
                 "skip_phylogeny": {

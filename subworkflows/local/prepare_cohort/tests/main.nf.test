@@ -1,0 +1,79 @@
+nextflow_workflow {
+    name 'PREPARE_COHORT channel routing'
+    script '../main.nf'
+    workflow 'PREPARE_COHORT'
+    tag 'ont_deepvariant'
+
+    test('Group ONT samples and preserve short-read cohorts') {
+        options '-stub-run'
+        when {
+            workflow {
+                """
+                def dir = file('${outputDir}')
+                ['ILLUMINA_WGS.bcf', 'ILLUMINA_WGS.bcf.csi', 'DNBSEQ_WGS.bcf', 'DNBSEQ_WGS.bcf.csi',
+                    'a.vcf.gz', 'a.vcf.gz.tbi', 'b.vcf.gz', 'b.vcf.gz.tbi', 'c.vcf.gz', 'c.vcf.gz.tbi'].each { name ->
+                    (dir / name).text = 'stub'
+                }
+                input[0] = channel.of('ILLUMINA', 'DNBSEQ').map { platform ->
+                    def cohort = platform + '_WGS'
+                    tuple([id: cohort, instrument_platform: platform, library_strategy: 'WGS', extra: 'preserved'],
+                        dir / (cohort + '.bcf'), dir / (cohort + '.bcf.csi'))
+                }
+                input[1] = channel.of(
+                    tuple([id: 'a', instrument_platform: 'OXFORD_NANOPORE', library_strategy: 'WGS'], dir / 'a.vcf.gz', dir / 'a.vcf.gz.tbi'),
+                    tuple([id: 'b', instrument_platform: 'OXFORD_NANOPORE', library_strategy: 'WGS'], dir / 'b.vcf.gz', dir / 'b.vcf.gz.tbi'),
+                    tuple([id: 'c', instrument_platform: 'OXFORD_NANOPORE', library_strategy: 'AMPLICON'], dir / 'c.vcf.gz', dir / 'c.vcf.gz.tbi')
+                )
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.variants.size() == 4
+            assert workflow.out.variants.every { it.size() == 3 }
+            def outputs = workflow.out.variants.collectEntries { meta, variants, index -> [(meta.id): [meta, variants, index]] }
+            assert outputs.keySet() == ['ILLUMINA_WGS', 'DNBSEQ_WGS', 'OXFORD_NANOPORE_WGS', 'OXFORD_NANOPORE_AMPLICON'] as Set
+            ['ILLUMINA', 'DNBSEQ'].each { platform ->
+                def id = "${platform}_WGS"
+                assert outputs[id][0] == [id: id, instrument_platform: platform, library_strategy: 'WGS', extra: 'preserved']
+                assert path(outputs[id][1]) == path("${outputDir}/${id}.bcf")
+                assert path(outputs[id][2]) == path("${outputDir}/${id}.bcf.csi")
+            }
+            def tasks = workflow.trace.tasks()*.name
+            ['WGS', 'AMPLICON'].each { strategy ->
+                def id = "OXFORD_NANOPORE_${strategy}"
+                assert outputs[id][0] == [id: id, instrument_platform: 'OXFORD_NANOPORE', library_strategy: strategy]
+                assert path(outputs[id][1]).fileName.toString() == "${id}.bcf.gz"
+                assert path(outputs[id][2]).fileName.toString() == "${id}.bcf.gz.csi"
+                assert file(outputs[id][1]).exists() && file(outputs[id][2]).exists()
+                assert tasks.count("PREPARE_COHORT:BCFTOOLS_MERGE (${id})".toString()) == 1
+                assert tasks.count("PREPARE_COHORT:BCFTOOLS_PLUGINFILLTAGS (${id})".toString()) == 1
+            }
+            assert tasks.size() == 4
+        }
+    }
+
+    test('Pass through a short-read cohort without ONT inputs') {
+        options '-stub-run'
+        when {
+            workflow {
+                """
+                def dir = file('${outputDir}')
+                (dir / 'short.bcf').text = 'stub'
+                (dir / 'short.bcf.csi').text = 'stub'
+                input[0] = channel.of(tuple([id: 'cohort', extra: 'preserved'], dir / 'short.bcf', dir / 'short.bcf.csi'))
+                input[1] = channel.empty()
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.variants.size() == 1
+            def (meta, variants, index) = workflow.out.variants[0]
+            assert meta == [id: 'cohort', extra: 'preserved']
+            assert path(variants) == path("${outputDir}/short.bcf")
+            assert path(index) == path("${outputDir}/short.bcf.csi")
+            assert workflow.trace.tasks().isEmpty()
+        }
+    }
+}
