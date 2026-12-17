@@ -10,14 +10,15 @@ nextflow_workflow {
             workflow {
                 """
                 def dir = file('${outputDir}')
-                ['ILLUMINA_WGS.bcf', 'ILLUMINA_WGS.bcf.csi', 'DNBSEQ_WGS.bcf', 'DNBSEQ_WGS.bcf.csi',
-                    'a.vcf.gz', 'a.vcf.gz.tbi', 'b.vcf.gz', 'b.vcf.gz.tbi', 'c.vcf.gz', 'c.vcf.gz.tbi'].each { name ->
+                ['a.vcf.gz', 'a.vcf.gz.tbi', 'b.vcf.gz', 'b.vcf.gz.tbi', 'c.vcf.gz', 'c.vcf.gz.tbi'].each { name ->
                     (dir / name).text = 'stub'
                 }
                 input[0] = channel.of('ILLUMINA', 'DNBSEQ').map { platform ->
-                    def cohort = platform + '_WGS'
+                    def cohort = 'cohort.wgs.' + platform.toLowerCase() + '.haplotypecaller'
+                    (dir / (cohort + '.bcf.gz')).text = 'stub'
+                    (dir / (cohort + '.bcf.gz.csi')).text = 'stub'
                     tuple([id: cohort, instrument_platform: platform, library_strategy: 'WGS', extra: 'preserved'],
-                        dir / (cohort + '.bcf'), dir / (cohort + '.bcf.csi'))
+                        dir / (cohort + '.bcf.gz'), dir / (cohort + '.bcf.gz.csi'))
                 }
                 input[1] = channel.of(
                     tuple([id: 'a', instrument_platform: 'OXFORD_NANOPORE', library_strategy: 'WGS'], dir / 'a.vcf.gz', dir / 'a.vcf.gz.tbi'),
@@ -32,16 +33,15 @@ nextflow_workflow {
             assert workflow.out.variants.size() == 4
             assert workflow.out.variants.every { it.size() == 3 }
             def outputs = workflow.out.variants.collectEntries { meta, variants, index -> [(meta.id): [meta, variants, index]] }
-            assert outputs.keySet() == ['ILLUMINA_WGS', 'DNBSEQ_WGS', 'OXFORD_NANOPORE_WGS', 'OXFORD_NANOPORE_AMPLICON'] as Set
             ['ILLUMINA', 'DNBSEQ'].each { platform ->
-                def id = "${platform}_WGS"
+                def id = "cohort.wgs.${platform.toLowerCase()}.haplotypecaller".toString()
                 assert outputs[id][0] == [id: id, instrument_platform: platform, library_strategy: 'WGS', extra: 'preserved']
-                assert path(outputs[id][1]) == path("${outputDir}/${id}.bcf")
-                assert path(outputs[id][2]) == path("${outputDir}/${id}.bcf.csi")
+                assert path(outputs[id][1]) == path("${outputDir}/${id}.bcf.gz")
+                assert path(outputs[id][2]) == path("${outputDir}/${id}.bcf.gz.csi")
             }
             def tasks = workflow.trace.tasks()*.name
             ['WGS', 'AMPLICON'].each { strategy ->
-                def id = "OXFORD_NANOPORE_${strategy}"
+                def id = "cohort.${strategy.toLowerCase()}.ont.deepvariant".toString()
                 assert outputs[id][0] == [id: id, instrument_platform: 'OXFORD_NANOPORE', library_strategy: strategy]
                 assert path(outputs[id][1]).fileName.toString() == "${id}.bcf.gz"
                 assert path(outputs[id][2]).fileName.toString() == "${id}.bcf.gz.csi"
