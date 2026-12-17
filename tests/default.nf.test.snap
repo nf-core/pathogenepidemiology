@@ -11,6 +11,9 @@
                 "BCFTOOLS_CONCAT": {
                     "bcftools": 1.25
                 },
+                "BCFTOOLS_NORM": {
+                    "bcftools": 1.25
+                },
                 "BCFTOOLS_STATS": {
                     "bcftools": 1.25
                 },
@@ -272,6 +275,8 @@
                 "varcalls",
                 "varcalls/cohort.bcf.gz",
                 "varcalls/cohort.bcf.gz.csi",
+                "varcalls/cohort_norm.vcf.gz",
+                "varcalls/cohort_norm.vcf.gz.csi",
                 "varcalls_by_chr",
                 "varcalls_by_chr/MT192765.1.vcf.gz",
                 "varcalls_by_chr/MT192765.1.vcf.gz.tbi",
@@ -297,12 +302,12 @@
                 "bbduk-filtered-barplot_Bases.txt:md5,beb4174ee120b382905bc54f3519e04c",
                 "bbduk-filtered-barplot_Reads.txt:md5,f62abe86208b3634e02d26330de3755f",
                 "bbduk.txt:md5,211fe7a1cdd45ba9164d2c224219a570",
-                "bcftools-stats-subtypes.txt:md5,f211c48cb9bb1a88fd676ae5375384ed",
-                "bcftools_stats_indel-lengths.txt:md5,e47f4c2fa9cc233ff990d60d5907199a",
-                "bcftools_stats_vqc_Count_Indels.txt:md5,52a8b9dd7d5ddf72790ff6c512c54d3b",
-                "bcftools_stats_vqc_Count_SNP.txt:md5,3611b339f6e8bf3c20a2537c2cd3ac06",
-                "bcftools_stats_vqc_Count_Transitions.txt:md5,3611b339f6e8bf3c20a2537c2cd3ac06",
-                "bcftools_stats_vqc_Count_Transversions.txt:md5,b4119f53bbec3fe60b11e0c8dbf8009f",
+                "bcftools-stats-subtypes.txt:md5,6fcedf4c7159b12fd82925e48bab0de5",
+                "bcftools_stats_indel-lengths.txt:md5,e5bdf20a4bf3bae88cfde05fc7639adf",
+                "bcftools_stats_vqc_Count_Indels.txt:md5,09798630d9ba5c91e8ce5b6694d36e03",
+                "bcftools_stats_vqc_Count_SNP.txt:md5,541297afc0f8c0ba816868fc31833a0c",
+                "bcftools_stats_vqc_Count_Transitions.txt:md5,541297afc0f8c0ba816868fc31833a0c",
+                "bcftools_stats_vqc_Count_Transversions.txt:md5,1dd86a5d527add2702e247aae46ff0ab",
                 "fastqc-status-check-heatmap.txt:md5,d0658b76c5aebb3e630d13a0327e4760",
                 "fastqc_overrepresented_sequences_plot.txt:md5,db10c440e768d7a872a379a826cb17eb",
                 "fastqc_per_base_n_content_plot.txt:md5,8d93202b71be70f62544d9d4900f4e29",
@@ -318,7 +323,7 @@
                 "mosdepth_cov_dist.txt:md5,80b98e62120696fcb530feaf8c51afa1",
                 "mosdepth_cumcov_dist.txt:md5,80b98e62120696fcb530feaf8c51afa1",
                 "mosdepth_perchrom.txt:md5,227740cf92a1f18637050966b1e77feb",
-                "multiqc_bcftools_stats.txt:md5,c933ecdf8854c235163fad66d6082099",
+                "multiqc_bcftools_stats.txt:md5,791fde1c038e793a74a66f98a4899e3b",
                 "multiqc_citations.txt:md5,5783d9b814a669ba248954b5a694312c",
                 "multiqc_fastqc.txt:md5,457a81de34b82ffd11f3154632a010dd",
                 "picard_MarkIlluminaAdapters_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
@@ -329,6 +334,10 @@
                 "test2.trimmed.stats.txt:md5,03a94c71f3e5cc73770ac945112d8229"
             ],
             [
+                [
+                    "cohort_norm.vcf.gz",
+                    "b90537857cb177cac54a67ac6fd2bb37"
+                ],
                 [
                     "MT192765.1.vcf.gz",
                     "8e18ff9a9a1a20b7ba87e8a73b3aa92c"
@@ -353,7 +362,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-02T14:15:09.343069239",
+        "timestamp": "2026-12-17T13:17:46.495664828",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"

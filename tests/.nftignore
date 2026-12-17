@@ -35,3 +35,7 @@ annotation/cohort.annotated.bcf.gz.csi
 # Volatile: DP-histogram sections redraw with duplicate-flag order — core variant counts stay gated
 bcftools/cohort.bcftools_stats.txt
 multiqc/multiqc_data/bcftools_stats_variant_depths.txt
+
+# Volatile binary output: normalized VCF and CSI are checked separately
+varcalls/cohort_norm.vcf.gz
+varcalls/cohort_norm.vcf.gz.csi
