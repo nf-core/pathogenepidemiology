@@ -99,9 +99,9 @@ workflow GATK_MOI {
         .map { key, vcfs, tbis -> tuple(key[2], key[0], key[1], vcfs, tbis) }
         .combine(ch_intervals.map { meta, interval -> tuple(meta.id, interval) }, by: 0)
         .map { interval_id, platform, strategy, vcfs, tbis, interval ->
-            def cohort_id = "${platform}_${strategy}"
+            def cohort_id = "cohort.${strategy.toLowerCase()}.${platform.toLowerCase()}.haplotypecaller".toString()
             tuple(
-                [id: "${cohort_id}__${interval_id}", instrument_platform: platform, library_strategy: strategy, chr: interval_id],
+                [id: "${cohort_id}__${interval_id}", cohort_id: cohort_id, instrument_platform: platform, library_strategy: strategy, chr: interval_id],
                 vcfs,
                 tbis,
                 interval,
@@ -179,7 +179,7 @@ workflow GATK_MOI {
     ch_cohort = ch_vqsr_output
         .mix(ch_bypass_vcf)
         .map { meta, vcf, tbi ->
-            tuple([id: "${meta.instrument_platform}_${meta.library_strategy}", instrument_platform: meta.instrument_platform, library_strategy: meta.library_strategy], vcf, tbi)
+            tuple([id: meta.cohort_id, instrument_platform: meta.instrument_platform, library_strategy: meta.library_strategy], vcf, tbi)
         }
         .groupTuple(by: 0)
 

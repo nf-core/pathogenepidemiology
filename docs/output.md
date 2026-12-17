@@ -105,6 +105,12 @@ host records before parasite records.
 
 - `deepvariant/<sample_id>.vcf.gz`: DeepVariant calls from the prepared calling intervals. The pipeline gathers sharded calls using the filename ordering applied by the bcftools concat wrapper. This order may differ from the contig order in the query reference index.
 - `deepvariant/<sample_id>.vcf.gz.csi`: Index for the sample VCF.
+- `varcalls/cohort.wgs.ont.deepvariant.bcf.gz`: merged ONT cohort calls with AC, AN and AF tags.
+- `varcalls/cohort.wgs.ont.deepvariant.bcf.gz.csi`: Index for the ONT cohort BCF.
+
+Cohort outputs use lowercase `cohort.<library_strategy>.<platform>.<caller>`
+prefixes. For example, the Illumina WGS HaplotypeCaller cohort is
+`cohort.wgs.illumina.haplotypecaller`.
 
 ### Variant annotation
 
@@ -112,8 +118,8 @@ host records before parasite records.
 <summary>Output files</summary>
 
 - `annotation/`
-  - `<platform>_<strategy>.annotated.bcf.gz`: cohort BCF annotated with `bcftools csq` (default) or fastVEP.
-  - `<platform>_<strategy>.annotated.bcf.gz.csi`: index for the annotated BCF.
+  - `cohort.<library_strategy>.<platform>.<caller>.annotated.bcf.gz`: cohort BCF annotated with `bcftools csq` (default) or fastVEP.
+  - `cohort.<library_strategy>.<platform>.<caller>.annotated.bcf.gz.csi`: index for the annotated BCF.
 
 </details>
 
@@ -126,8 +132,11 @@ field.
 
 ### Phylogeny
 
+- `split/<cohort_id>/contigs/<cohort_id>.contig_<number>.fa`: per-contig consensus sequences.
+- `mafft/<cohort_id>/<cohort_id>.contig_<number>.fas`: per-contig alignments.
 - `iqtree/<cohort_id>/`: IQ-TREE outputs for each cohort, including the tree,
-  report and log. The directory also contains `GTRPMIX.nex` when generated.
+  report and log. The directory also contains `<cohort_id>.GTRPMIX.nex` when generated.
+  For example, ONT WGS outputs are in `iqtree/cohort.wgs.ont.deepvariant/`.
 
 ### MultiQC
 
