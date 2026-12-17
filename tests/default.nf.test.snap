@@ -11,6 +11,9 @@
                 "BCFTOOLS_CONCAT": {
                     "bcftools": 1.25
                 },
+                "BCFTOOLS_CONSENSUS": {
+                    "bcftools": 1.25
+                },
                 "BCFTOOLS_NORM": {
                     "bcftools": 1.25
                 },
@@ -58,6 +61,10 @@
                 "GUNZIP_QUERYFASTA": {
                     "gunzip": 1.13
                 },
+                "MAFFT_ALIGN": {
+                    "mafft": 7.52,
+                    "pigz": 2.8
+                },
                 "MOSDEPTH": {
                     "gzip": 1.14,
                     "mosdepth": "0.3.14"
@@ -80,7 +87,9 @@
             },
             [
                 "bcftools",
-                "bcftools/cohort.bcftools_stats.txt",
+                "bcftools/ILLUMINA_WGS.bcftools_stats.txt",
+                "bcftools/test1.fa",
+                "bcftools/test2.fa",
                 "bw3i",
                 "bw3i/bwamem3",
                 "bw3i/bwamem3/genome.fasta.amb",
@@ -90,6 +99,8 @@
                 "clean_bams",
                 "clean_bams/test1.sorted.dup.metrics",
                 "clean_bams/test2.sorted.dup.metrics",
+                "concatenate",
+                "concatenate/ILLUMINA_WGS.concatenated.fas",
                 "download",
                 "download/genome.fasta",
                 "download/genome.fasta.fai",
@@ -111,6 +122,9 @@
                 "gatk4/genome.dict",
                 "gatk4/intervals",
                 "gatk4/intervals/0000-scattered.interval_list",
+                "mafft",
+                "mafft/ILLUMINA_WGS",
+                "mafft/ILLUMINA_WGS/contig_000001.fas",
                 "multiqc",
                 "multiqc/multiqc_data",
                 "multiqc/multiqc_data/bbduk-filtered-barplot_Bases.txt",
@@ -269,17 +283,21 @@
                 "multiqc/multiqc_report.html",
                 "pipeline_info",
                 "pipeline_info/nf_core_pathogenepidemiology_software_mqc_versions.yml",
+                "split",
+                "split/ILLUMINA_WGS",
+                "split/ILLUMINA_WGS/contigs",
+                "split/ILLUMINA_WGS/contigs/contig_000001.fa",
                 "trimmed",
                 "trimmed/test1.trimmed.stats.txt",
                 "trimmed/test2.trimmed.stats.txt",
                 "varcalls",
-                "varcalls/cohort.bcf.gz",
-                "varcalls/cohort.bcf.gz.csi",
-                "varcalls/cohort_norm.vcf.gz",
-                "varcalls/cohort_norm.vcf.gz.csi",
+                "varcalls/ILLUMINA_WGS.bcf.gz",
+                "varcalls/ILLUMINA_WGS.bcf.gz.csi",
+                "varcalls/ILLUMINA_WGS_norm.vcf.gz",
+                "varcalls/ILLUMINA_WGS_norm.vcf.gz.csi",
                 "varcalls_by_chr",
-                "varcalls_by_chr/MT192765.1.vcf.gz",
-                "varcalls_by_chr/MT192765.1.vcf.gz.tbi",
+                "varcalls_by_chr/ILLUMINA_WGS__MT192765.1.vcf.gz",
+                "varcalls_by_chr/ILLUMINA_WGS__MT192765.1.vcf.gz.tbi",
                 "varcalls_gvcf",
                 "varcalls_gvcf/test1.MT192765.1.g.vcf.gz",
                 "varcalls_gvcf/test1.MT192765.1.g.vcf.gz.tbi",
@@ -287,10 +305,13 @@
                 "varcalls_gvcf/test2.MT192765.1.g.vcf.gz.tbi"
             ],
             [
+                "test1.fa:md5,580678a7b357e7be239556d0fb404a23",
+                "test2.fa:md5,580678a7b357e7be239556d0fb404a23",
                 "genome.fasta.amb:md5,3a68b8b2287e07dd3f5f95f4344ba76e",
                 "genome.fasta.ann:md5,c32e11f6c859f166c7525a9c1d583567",
                 "genome.fasta.bwt.2bit.64:md5,aca80601c43c58cf25f2b145fbd12d56",
                 "genome.fasta.pac:md5,983e3d2cd6f36e2546e6d25a0da78d66",
+                "ILLUMINA_WGS.concatenated.fas:md5,ba0cabaf49b7bfe44a486d588ef06be6",
                 "genome.fasta:md5,6e9fe4042a72f2345f644f239272b7e6",
                 "genome.fasta.fai:md5,9da2a56e2853dc8c0b86a9e7229c9fe5",
                 "genome.fasta.gz:md5,6e9fe4042a72f2345f644f239272b7e6",
@@ -299,15 +320,16 @@
                 "MT192765.1.bed:md5,d9aff0d15d0fa4f5d4df7a5b4bb92172",
                 "genome.dict:md5,7362679f176e0f52add03c08f457f646",
                 "0000-scattered.interval_list:md5,3c4370eaf1552dc8874df36a4912dd94",
+                "contig_000001.fas:md5,e8eef7a271baa34c048ca6e11d7f0ccf",
                 "bbduk-filtered-barplot_Bases.txt:md5,beb4174ee120b382905bc54f3519e04c",
                 "bbduk-filtered-barplot_Reads.txt:md5,f62abe86208b3634e02d26330de3755f",
                 "bbduk.txt:md5,211fe7a1cdd45ba9164d2c224219a570",
-                "bcftools-stats-subtypes.txt:md5,6fcedf4c7159b12fd82925e48bab0de5",
-                "bcftools_stats_indel-lengths.txt:md5,e5bdf20a4bf3bae88cfde05fc7639adf",
-                "bcftools_stats_vqc_Count_Indels.txt:md5,09798630d9ba5c91e8ce5b6694d36e03",
-                "bcftools_stats_vqc_Count_SNP.txt:md5,541297afc0f8c0ba816868fc31833a0c",
-                "bcftools_stats_vqc_Count_Transitions.txt:md5,541297afc0f8c0ba816868fc31833a0c",
-                "bcftools_stats_vqc_Count_Transversions.txt:md5,1dd86a5d527add2702e247aae46ff0ab",
+                "bcftools-stats-subtypes.txt:md5,7dcfca438b47e8ed894b45fee9a47d5a",
+                "bcftools_stats_indel-lengths.txt:md5,9523e36f485394751b85cd7ce476a261",
+                "bcftools_stats_vqc_Count_Indels.txt:md5,7d1a896f7b6cc54f51d4700f37e8c0bd",
+                "bcftools_stats_vqc_Count_SNP.txt:md5,2ccc01e2f2047ead72393fad5f39526c",
+                "bcftools_stats_vqc_Count_Transitions.txt:md5,2ccc01e2f2047ead72393fad5f39526c",
+                "bcftools_stats_vqc_Count_Transversions.txt:md5,84e6fa377a1d2c5f4e2bf6b527b1637d",
                 "fastqc-status-check-heatmap.txt:md5,d0658b76c5aebb3e630d13a0327e4760",
                 "fastqc_overrepresented_sequences_plot.txt:md5,db10c440e768d7a872a379a826cb17eb",
                 "fastqc_per_base_n_content_plot.txt:md5,8d93202b71be70f62544d9d4900f4e29",
@@ -323,23 +345,24 @@
                 "mosdepth_cov_dist.txt:md5,80b98e62120696fcb530feaf8c51afa1",
                 "mosdepth_cumcov_dist.txt:md5,80b98e62120696fcb530feaf8c51afa1",
                 "mosdepth_perchrom.txt:md5,227740cf92a1f18637050966b1e77feb",
-                "multiqc_bcftools_stats.txt:md5,791fde1c038e793a74a66f98a4899e3b",
+                "multiqc_bcftools_stats.txt:md5,fc4f7b6598ca7a0a4710294c9813f400",
                 "multiqc_citations.txt:md5,5783d9b814a669ba248954b5a694312c",
                 "multiqc_fastqc.txt:md5,457a81de34b82ffd11f3154632a010dd",
                 "picard_MarkIlluminaAdapters_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram_1.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_QualityScoreDistribution_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
+                "contig_000001.fa:md5,f84999cf844274402c80aed579175909",
                 "test1.trimmed.stats.txt:md5,6171f03225558aff26b23507bcd7f671",
                 "test2.trimmed.stats.txt:md5,03a94c71f3e5cc73770ac945112d8229"
             ],
             [
                 [
-                    "cohort_norm.vcf.gz",
+                    "ILLUMINA_WGS_norm.vcf.gz",
                     "b90537857cb177cac54a67ac6fd2bb37"
                 ],
                 [
-                    "MT192765.1.vcf.gz",
+                    "ILLUMINA_WGS__MT192765.1.vcf.gz",
                     "8e18ff9a9a1a20b7ba87e8a73b3aa92c"
                 ],
                 [
@@ -362,7 +385,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-17T13:17:46.495664828",
+        "timestamp": "2026-12-17T15:15:19.486045373",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "25.10.4"

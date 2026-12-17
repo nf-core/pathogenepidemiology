@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: prepare_cohort
+description: Prepare separate indexed cohort BCFs for annotation and phylogeny.
+keywords:
+  - variants
+  - cohort
+components:
+  - bcftools/merge
+  - bcftools/pluginfilltags
+input:
+  - ch_short_variants:
+      description: "Short-read cohorts passed unchanged: [ val(meta), path(bcf), path(csi) ]."
+  - ch_ont_variants:
+      description: "Per-sample ONT calls grouped by platform and library strategy: [ val(meta), path(vcf), path(index) ]."
+output:
+  - variants:
+      description: "Cohort variants: [ val(meta), path(bcf), path(csi) ]."
+authors: []

@@ -13,6 +13,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
+                    [id: 'cohort'],
                     ['sampleA', 'sampleB'],
                     [
                         file("\${projectDir}/modules/local/concatenate_aligned_contigs/tests/data/contig_000001.fas"),
@@ -28,10 +29,39 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 {
-                    def output = path(process.out.alignment[0])
+                    assert process.out.alignment[0][0] == [id: 'cohort']
+                    def output = path(process.out.alignment[0][1])
+                    assert output.fileName.toString() == 'cohort.concatenated.fas'
                     assert output.text ==
                         ">sampleA\nACGTACGTTT-GCC\n>sampleB\nACGTTCGTTTGACC\n"
                 }
+            )
+        }
+    }
+
+    test("name the alignment for another cohort") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [id: 'other'],
+                    ['sampleA', 'sampleB'],
+                    [
+                        file("\${projectDir}/modules/local/concatenate_aligned_contigs/tests/data/contig_000001.fas"),
+                        file("\${projectDir}/modules/local/concatenate_aligned_contigs/tests/data/contig_000002.fas")
+                    ],
+                    file("\${projectDir}/modules/local/concatenate_aligned_contigs/tests/data/reference.fai")
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.alignment[0][0] == [id: 'other'] },
+                { assert path(process.out.alignment[0][1]).fileName.toString() == 'other.concatenated.fas' },
+                { assert path(process.out.alignment[0][1]).text == ">sampleA\nACGTACGTTT-GCC\n>sampleB\nACGTTCGTTTGACC\n" }
             )
         }
     }
@@ -42,6 +72,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
+                    [id: 'cohort'],
                     ['sampleA', 'sampleB'],
                     [
                         file("\${projectDir}/modules/local/concatenate_aligned_contigs/tests/data/unequal_lengths/contig_000001.fas"),
@@ -64,6 +95,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
+                    [id: 'cohort'],
                     ['sampleA', 'sampleB'],
                     [
                         file("\${projectDir}/modules/local/concatenate_aligned_contigs/tests/data/missing_sample/contig_000001.fas"),
@@ -86,6 +118,7 @@ nextflow_process {
             process {
                 """
                 input[0] = [
+                    [id: 'cohort'],
                     ['sampleA', 'sampleB'],
                     [
                         file("\${projectDir}/modules/local/concatenate_aligned_contigs/tests/data/contig_000001.fas")

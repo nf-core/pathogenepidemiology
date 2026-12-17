@@ -31,6 +31,16 @@
                         "installed_by": ["modules"],
                         "patch": "modules/nf-core/bcftools/norm/bcftools-norm.diff"
                     },
+                    "bcftools/merge": {
+                        "branch": "master",
+                        "git_sha": "b489eb2587cb508cc9eef65c53f04f7419b5f6d9",
+                        "installed_by": ["modules"]
+                    },
+                    "bcftools/pluginfilltags": {
+                        "branch": "master",
+                        "git_sha": "b489eb2587cb508cc9eef65c53f04f7419b5f6d9",
+                        "installed_by": ["modules"]
+                    },
                     "bcftools/stats": {
                         "branch": "master",
                         "git_sha": "b489eb2587cb508cc9eef65c53f04f7419b5f6d9",
