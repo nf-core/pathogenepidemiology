@@ -25,12 +25,22 @@ nextflow_workflow {
         then {
             assert workflow.success
             assert workflow.out.reads_clean.size() == 1
-            assert workflow.out.fastqc.size() == 1
-            assert workflow.out.nanoplot.isEmpty()
+            def meta = [id: 'paired', single_end: false, instrument_platform: 'ILLUMINA']
+            assert workflow.out.reads_clean[0][0] == meta
+            assert workflow.out.fastqc_raw.collect { it[0] } == [meta]
+            assert workflow.out.fastqc_filtered.collect { it[0] } == [meta]
+            assert workflow.out.fastqc_raw[0][1].collect { file(it).name }.sort() ==
+                ['paired_raw_1_fastqc.zip', 'paired_raw_2_fastqc.zip']
+            assert workflow.out.fastqc_filtered[0][1].collect { file(it).name }.sort() ==
+                ['paired_filtered_1_fastqc.zip', 'paired_filtered_2_fastqc.zip']
+            assert file("$outputDir/fastqc/paired_raw_1_fastqc.zip").exists()
+            assert file("$outputDir/fastqc/paired_filtered_1_fastqc.zip").exists()
+            assert workflow.out.nanoplot_raw.isEmpty()
+            assert workflow.out.nanoplot_filtered.isEmpty()
             assert workflow.out.filtlong_log.isEmpty()
             assert workflow.out.ont_reads.isEmpty()
             assert workflow.trace.tasks().collect { it.name.split(' ')[0] }.sort() ==
-                ['PREPROCESS_READS:BBDUK_FILTER', 'PREPROCESS_READS:BBDUK_TRIM', 'PREPROCESS_READS:FASTQC']
+                ['PREPROCESS_READS:BBDUK_FILTER', 'PREPROCESS_READS:BBDUK_TRIM', 'PREPROCESS_READS:FASTQC_FILTERED', 'PREPROCESS_READS:FASTQC_RAW']
             assert snapshot(workflow.out.reads_clean).match()
         }
     }
@@ -52,14 +62,21 @@ nextflow_workflow {
         then {
             assert workflow.success
             assert workflow.out.reads_clean.isEmpty()
+            assert workflow.out.fastqc_raw.isEmpty()
+            assert workflow.out.fastqc_filtered.isEmpty()
             assert workflow.out.ont_reads.size() == 1
             def (meta, fastq) = workflow.out.ont_reads[0]
-            assert meta.id == 'ont'
+            assert meta == [id: 'ont', single_end: true, instrument_platform: 'OXFORD_NANOPORE']
             assert file(fastq).name == 'ont.filtlong.fastq.gz'
-            assert workflow.out.nanoplot.size() == 1
+            assert workflow.out.nanoplot_raw.collect { it[0] } == [meta]
+            assert workflow.out.nanoplot_filtered.collect { it[0] } == [meta]
+            assert file(workflow.out.nanoplot_raw[0][1]).name == 'NanoStats.txt'
+            assert file(workflow.out.nanoplot_filtered[0][1]).name == 'NanoStats.txt'
+            assert file("$outputDir/nanoplot/ont/raw/NanoPlot-report.html").exists()
+            assert file("$outputDir/nanoplot/ont/filtered/NanoPlot-report.html").exists()
             assert workflow.out.filtlong_log.size() == 1
-            assert workflow.trace.tasks().collect { it.name.split(' ')[0] }.toSet() ==
-                ['PREPROCESS_READS:NANOPLOT', 'PREPROCESS_READS:FILTLONG'].toSet()
+            assert workflow.trace.tasks().collect { it.name.split(' ')[0] }.sort() ==
+                ['PREPROCESS_READS:FILTLONG', 'PREPROCESS_READS:NANOPLOT_FILTERED', 'PREPROCESS_READS:NANOPLOT_RAW']
         }
     }
 
@@ -85,13 +102,20 @@ nextflow_workflow {
             def ids = { rows -> rows.collect { it[0].id }.sort() }
             def shortIds = ['dnbseq', 'fallback']
             assert ids(workflow.out.reads_clean) == shortIds
-            assert ids(workflow.out.fastqc) == shortIds
-            assert workflow.out.nanoplot.isEmpty()
+            def meta = workflow.out.reads_clean.collect { it[0] }.sort { it.id }
+            assert workflow.out.fastqc_raw.collect { it[0] }.sort { it.id } == meta
+            assert workflow.out.fastqc_filtered.collect { it[0] }.sort { it.id } == meta
+            assert workflow.out.fastqc_raw.collect { file(it[1]).name }.sort() ==
+                ['dnbseq_raw.zip', 'fallback_raw.zip']
+            assert workflow.out.fastqc_filtered.collect { file(it[1]).name }.sort() ==
+                ['dnbseq_filtered.zip', 'fallback_filtered.zip']
+            assert workflow.out.nanoplot_raw.isEmpty()
+            assert workflow.out.nanoplot_filtered.isEmpty()
             assert workflow.out.ont_reads.isEmpty()
             assert ids(workflow.out.bbduk_dropped) == shortIds
             assert ids(workflow.out.bbduk_stats) == (shortIds + shortIds).sort()
             assert ids(workflow.out.bbduk_logs) == (shortIds + shortIds).sort()
-            assert !workflow.trace.tasks().any { it.name ==~ /PREPROCESS_READS:(NANOPLOT|FILTLONG)( .*)?/ }
+            assert !workflow.trace.tasks().any { it.name ==~ /PREPROCESS_READS:(NANOPLOT_(RAW|FILTERED)|FILTLONG)( .*)?/ }
         }
     }
 }
