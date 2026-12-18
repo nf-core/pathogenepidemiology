@@ -45,9 +45,10 @@ nextflow_workflow {
             ]
             assert workflow.trace.tasks().count { it.name.contains('GATK_MOI:GATK4_GENOMICSDBIMPORT (') } == 4
             assert workflow.trace.tasks().count { it.name.contains('GATK_MOI:BCFTOOLS_CONCAT (') } == 2
+            assert workflow.trace.tasks().count { it.name.contains('GATK_MOI:BCFTOOLS_NORM (') } == 2
             workflow.out.varcalls_s.each { result ->
-                assert file(result[1]).name == "${result[0].id}.bcf.gz"
-                assert file(result[2]).name == "${result[0].id}.bcf.gz.csi"
+                assert file(result[1]).name == "${result[0].id}_norm.vcf.gz"
+                assert file(result[2]).name == "${result[0].id}_norm.vcf.gz.csi"
             }
             [workflow.out.insert_size_metrics, workflow.out.mosdepth_summary, workflow.out.mosdepth_global].each { channel ->
                 assert channel.collect { it[0].id }.sort() == ['sample1', 'sample2', 'sample3']

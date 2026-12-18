@@ -35,3 +35,9 @@ annotation/ILLUMINA_WGS.annotated.bcf.gz.csi
 # Volatile: DP-histogram sections redraw with duplicate-flag order — core variant counts stay gated
 bcftools/ILLUMINA_WGS.bcftools_stats.txt
 multiqc/multiqc_data/bcftools_stats_variant_depths.txt
+
+# Volatile binary output: normalized VCFs and CSI files are checked separately
+varcalls/DNBSEQ_WGS_norm.vcf.gz
+varcalls/DNBSEQ_WGS_norm.vcf.gz.csi
+varcalls/ILLUMINA_WGS_norm.vcf.gz
+varcalls/ILLUMINA_WGS_norm.vcf.gz.csi

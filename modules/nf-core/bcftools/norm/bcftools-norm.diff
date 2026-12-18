@@ -1,0 +1,174 @@
+Changes in component 'nf-core/bcftools/norm'
+'modules/nf-core/bcftools/norm/meta.yml' is unchanged
+Changes in 'bcftools/norm/main.nf':
+--- modules/nf-core/bcftools/norm/main.nf
++++ modules/nf-core/bcftools/norm/main.nf
+@@ -62,7 +62,7 @@
+         error("Input and output names are the same, set prefix in module configuration to disambiguate!")
+     }
+     def index = ''
+-    if (extension in ['vcf.gz', 'bcf', 'bcf.gz']) {
++    if (extension in ['vcf.gz', 'bcf.gz']) {
+         if (['--write-index=tbi', '-W=tbi'].any { arg -> args.contains(arg) } && extension == 'vcf.gz') {
+             index = 'tbi'
+         }
+
+'modules/nf-core/bcftools/norm/environment.yml' is unchanged
+Changes in 'bcftools/norm/tests/vcf_gz_index_csi.config':
+--- modules/nf-core/bcftools/norm/tests/vcf_gz_index_csi.config
++++ modules/nf-core/bcftools/norm/tests/vcf_gz_index_csi.config
+@@ -1,4 +1,6 @@
+ process {
+-    ext.prefix = { "${meta.id}_vcf" }
+-    ext.args = "--output-type z --write-index=csi --no-version"
++    withName: 'BCFTOOLS_NORM' {
++        ext.prefix = { "${meta.id}_vcf" }
++        ext.args = "--output-type z --write-index=csi --no-version"
++    }
+ }
+
+Changes in 'bcftools/norm/tests/vcf_gz_index_tbi.config':
+--- modules/nf-core/bcftools/norm/tests/vcf_gz_index_tbi.config
++++ modules/nf-core/bcftools/norm/tests/vcf_gz_index_tbi.config
+@@ -1,4 +1,6 @@
+ process {
+-    ext.prefix = { "${meta.id}_vcf" }
+-    ext.args = "--output-type z --write-index=tbi --no-version"
++    withName: 'BCFTOOLS_NORM' {
++        ext.prefix = { "${meta.id}_vcf" }
++        ext.args = "--output-type z --write-index=tbi --no-version"
++    }
+ }
+
+Changes in 'bcftools/norm/tests/nextflow.vcf.config':
+--- modules/nf-core/bcftools/norm/tests/nextflow.vcf.config
++++ modules/nf-core/bcftools/norm/tests/nextflow.vcf.config
+@@ -1,4 +1,6 @@
+ process {
+-    ext.args = '-m -any --output-type v --no-version'
+-    ext.prefix = "test_norm"
++    withName: 'BCFTOOLS_NORM' {
++        ext.args = '-m -any --output-type v --no-version'
++        ext.prefix = 'test_norm'
++    }
+ }
+
+Changes in 'bcftools/norm/tests/nextflow.bcf.config':
+--- modules/nf-core/bcftools/norm/tests/nextflow.bcf.config
++++ modules/nf-core/bcftools/norm/tests/nextflow.bcf.config
+@@ -1,4 +1,6 @@
+ process {
+-    ext.args = '-m -any --output-type b --no-version'
+-    ext.prefix = "test_norm"
++    withName: 'BCFTOOLS_NORM' {
++        ext.args = '-m -any --output-type b --no-version'
++        ext.prefix = 'test_norm'
++    }
+ }
+
+Changes in 'bcftools/norm/tests/main.nf.test':
+--- modules/nf-core/bcftools/norm/tests/main.nf.test
++++ modules/nf-core/bcftools/norm/tests/main.nf.test
+@@ -542,4 +542,53 @@
+     }
+ 
+ 
++    test("repeat-region deletion is left-aligned against the reference") {
++        config "./nextflow.vcf.config"
++
++        when {
++            process {
++                """
++                input[0] = [
++                    [ id:'test' ],
++                    file("\${projectDir}/modules/nf-core/bcftools/norm/tests/fixtures/left_align.vcf", checkIfExists: true),
++                    []
++                ]
++                input[1] = [
++                    [ id:'genome' ],
++                    file("\${projectDir}/modules/nf-core/bcftools/norm/tests/fixtures/reference.fa", checkIfExists: true)
++                ]
++                """
++            }
++        }
++
++        then {
++            assert process.success
++            assert file(process.out.vcf[0][1]).text.contains("chr1\t1\t.\tCA\tC\t60\tPASS\t.")
++        }
++    }
++
++    test("reference allele mismatch causes normalization to fail") {
++        config "./nextflow.ref_mismatch.config"
++
++        when {
++            process {
++                """
++                input[0] = [
++                    [ id:'test' ],
++                    file("\${projectDir}/modules/nf-core/bcftools/norm/tests/fixtures/ref_mismatch.vcf", checkIfExists: true),
++                    []
++                ]
++                input[1] = [
++                    [ id:'genome' ],
++                    file("\${projectDir}/modules/nf-core/bcftools/norm/tests/fixtures/reference.fa", checkIfExists: true)
++                ]
++                """
++            }
++        }
++
++        then {
++            assert process.failed
++        }
++    }
++
+ }
+
+Changes in 'bcftools/norm/tests/vcf_gz_index.config':
+--- modules/nf-core/bcftools/norm/tests/vcf_gz_index.config
++++ modules/nf-core/bcftools/norm/tests/vcf_gz_index.config
+@@ -1,4 +1,6 @@
+ process {
+-    ext.prefix = { "${meta.id}_vcf" }
+-    ext.args = "--output-type z --write-index --no-version"
++    withName: 'BCFTOOLS_NORM' {
++        ext.prefix = { "${meta.id}_vcf" }
++        ext.args = "--output-type z --write-index --no-version"
++    }
+ }
+
+'modules/nf-core/bcftools/norm/tests/main.nf.test.snap' is unchanged
+'modules/nf-core/bcftools/norm/tests/nextflow.ref_mismatch.config' was created
+Changes in 'bcftools/norm/tests/nextflow.config':
+--- modules/nf-core/bcftools/norm/tests/nextflow.config
++++ modules/nf-core/bcftools/norm/tests/nextflow.config
+@@ -1,4 +1,6 @@
+ process {
+-    ext.args = '-m -any --no-version'
+-    ext.prefix = "test_norm"
++    withName: 'BCFTOOLS_NORM' {
++        ext.args = '-m -any --no-version'
++        ext.prefix = 'test_norm'
++    }
+ }
+
+Changes in 'bcftools/norm/tests/nextflow.bcf_gz.config':
+--- modules/nf-core/bcftools/norm/tests/nextflow.bcf_gz.config
++++ modules/nf-core/bcftools/norm/tests/nextflow.bcf_gz.config
+@@ -1,4 +1,7 @@
+ process {
+-    ext.args = '-m -any --output-type u --no-version'
+-    ext.prefix = "test_norm"
++    withName: 'BCFTOOLS_NORM' {
++        ext.args = '-m -any --output-type u --no-version'
++        ext.prefix = 'test_norm'
++    }
+ }
++
+
+'modules/nf-core/bcftools/norm/tests/fixtures/left_align.vcf' was created
+'modules/nf-core/bcftools/norm/tests/fixtures/reference.fa' was created
+'modules/nf-core/bcftools/norm/tests/fixtures/ref_mismatch.vcf' was created
+'modules/nf-core/bcftools/norm/.conda-lock/linux_amd64-bd-130aa7603bf3bf5c_9.txt' is unchanged
+'modules/nf-core/bcftools/norm/.conda-lock/linux_arm64-bd-f8757489807f9c95_9.txt' is unchanged
+************************************************************
