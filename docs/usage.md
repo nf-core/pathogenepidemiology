@@ -12,9 +12,9 @@
 
 Samples with `instrument_platform` set to `OXFORD_NANOPORE` use the long-read
 branch of `PREPROCESS_READS`. Provide one gzipped FASTQ in `fastq_1` and leave
-`fastq_2` empty. NanoPlot summarises raw reads and Filtlong independently
-removes reads shorter than 100 bases (`--min_length 100`). No quality threshold, target base count or
-retention percentage is applied by default. This step does not trim adapters;
+`fastq_2` empty. Filtlong removes reads shorter than 100 bases (`--min_length 100`).
+NanoPlot summarises reads before and after filtering. Filtlong applies no
+quality threshold, target base count or retention percentage by default. Filtlong does not trim adapters;
 use adapter-trimmed input if needed. BBDuk does not run on the ONT branch.
 With `--host_fasta` or `--hosturl`, `PREPARE_REFERENCES` concatenates the original parasite and host FASTAs
 without rewriting contig IDs, descriptions or sequences, and validates the
@@ -47,7 +47,7 @@ DeepVariant runs automatically on `OXFORD_NANOPORE` samples with `library_strate
 
 For phylogeny, the pipeline uses the indexed BCF for each sample's platform and library strategy cohort. `bcftools consensus --sample` selects each sample's genotypes without depth or interval masking. Positions without a called variant retain the reference sequence.
 
-For `ILLUMINA` and `DNBSEQ`, the pipeline runs FastQC and invokes the local
+For `ILLUMINA` and `DNBSEQ`, the pipeline runs FastQC on raw and filtered reads and invokes the local
 `bbduk_custom` module twice under
 distinct aliases, creating two BBDuk tasks per sample: `BBDUK_TRIM` trims against
 `assets/adapters.fa` only (`ktrim=r`), then `BBDUK_FILTER` filters against
@@ -59,6 +59,11 @@ two-stage filtering command (`ktrim=f k=23 prealloc=t qhdist=1 speed=2 -da`),
 this changes k-mer length and matching/search settings and removes `prealloc=t`
 and `-da`. The stage split and these filtering parameter changes are distinct
 changes; read retention alone does not establish filtering specificity.
+
+FastQC and NanoPlot distinguish raw and filtered reports with the prefixes
+`<sample_id>_raw` and `<sample_id>_filtered`. MultiQC includes both stages. NanoPlot publishes
+reports under `nanoplot/<sample_id>/raw/` and `nanoplot/<sample_id>/filtered/`.
+MultiQC filename cleaning and custom renaming settings can affect displayed labels.
 
 The `PREPROCESS_READS` subworkflow branches by instrument platform and emits
 separate filtered FASTQ streams for ONT and non-ONT samples. The main
