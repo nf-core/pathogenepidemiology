@@ -26,8 +26,8 @@ and index filenames are retained without numbered staging aliases.
 
 The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes data using the following steps:
 
-- [FastQC](#fastqc) - Raw read QC for non-ONT samples
-- [NanoPlot and Filtlong](#nanoplot-and-filtlong) - ONT raw read QC and length filtering
+- [FastQC](#fastqc) - Raw and filtered read QC for non-ONT samples
+- [NanoPlot and Filtlong](#nanoplot-and-filtlong) - ONT read QC and length filtering
 - [BBDuk](#bbduk) - Non-ONT adapter trimming and contaminant filtering
 - [ONT alignment](#ont-alignment) - Competitive mapping and selection of primary parasite alignments
 - [ONT variant calling](#ont-variant-calling) - Per-sample DeepVariant calls for ONT WGS
@@ -49,6 +49,10 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 
 [FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) gives general quality metrics about your sequenced reads. It provides information about the quality score distribution across your reads, per base sequence content (%A/T/G/C), adapter contamination and overrepresented sequences. For further reading and documentation see the [FastQC help pages](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/).
 
+FastQC runs on raw reads and on reads after BBDuk filtering. Report filenames
+use `<sample_id>_raw` and `<sample_id>_filtered` prefixes, with mate numbers
+appended for paired-end reads. MultiQC includes both stages.
+
 ### BBDuk
 
 For non-ONT samples, the local `bbduk_custom` module runs as two distinct tasks,
@@ -69,12 +73,12 @@ filtering rejects only. Trimming rejects are still published separately in `trim
 
 ### NanoPlot and Filtlong
 
-- `nanoplot/<sample_id>/`: Sample-prefixed NanoPlot reports, plots and
-  `*NanoStats.txt` from raw ONT reads. MultiQC includes these raw-read statistics.
-  MultiQC uses the resolved sample ID to join NanoStats and ONT SAMtools metrics,
-  subject to MultiQC's filename cleaning. IDs containing recognised filename
-  tokens and custom sample-renaming or filename-cleaning settings can affect
-  the displayed names and joins.
+- `nanoplot/<sample_id>/raw/`: NanoPlot reports, plots and `*NanoStats.txt`
+  from raw ONT reads, prefixed with `<sample_id>_raw_`.
+- `nanoplot/<sample_id>/filtered/`: NanoPlot outputs from Filtlong-filtered
+  reads, prefixed with `<sample_id>_filtered_`.
+  MultiQC includes statistics for both stages. Sample names are subject to
+  MultiQC's filename cleaning and any custom renaming settings.
 - `filtlong/`: `<sample_id>.filtlong.fastq.gz` and
   `<sample_id>.filtlong.log`. The length-filtered FASTQ is the input to
   competitive alignment and has not been filtered against a host reference.

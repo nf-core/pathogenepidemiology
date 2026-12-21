@@ -80,8 +80,10 @@ workflow PATHOGENEPIDEMIOLOGY {
     )
 
     ch_multiqc_files = ch_multiqc_files.mix(
-        PREPROCESS_READS.out.fastqc.map { _meta, files -> files },
-        PREPROCESS_READS.out.nanoplot.map { _meta, files -> files },
+        PREPROCESS_READS.out.fastqc_raw.map { _meta, files -> files },
+        PREPROCESS_READS.out.fastqc_filtered.map { _meta, files -> files },
+        PREPROCESS_READS.out.nanoplot_raw.map { _meta, files -> files },
+        PREPROCESS_READS.out.nanoplot_filtered.map { _meta, files -> files },
         PREPROCESS_READS.out.filtlong_log.map { _meta, files -> files },
         PREPROCESS_READS.out.bbduk_stats.map { _meta, files -> files },
         PREPROCESS_READS.out.bbduk_logs.map { _meta, files -> files },

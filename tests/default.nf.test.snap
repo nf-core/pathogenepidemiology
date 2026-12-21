@@ -27,7 +27,10 @@
                 "DOWNLOAD_QUERYFASTA": {
                     "wget": "1.21.4"
                 },
-                "FASTQC": {
+                "FASTQC_FILTERED": {
+                    "fastqc": "0.13.0"
+                },
+                "FASTQC_RAW": {
                     "fastqc": "0.13.0"
                 },
                 "GATK4_CLEANSAM": {
@@ -103,14 +106,22 @@
                 "download/genome.fasta.fai",
                 "download/genome.fasta.gz",
                 "fastqc",
-                "fastqc/test1_1_fastqc.html",
-                "fastqc/test1_1_fastqc.zip",
-                "fastqc/test1_2_fastqc.html",
-                "fastqc/test1_2_fastqc.zip",
-                "fastqc/test2_1_fastqc.html",
-                "fastqc/test2_1_fastqc.zip",
-                "fastqc/test2_2_fastqc.html",
-                "fastqc/test2_2_fastqc.zip",
+                "fastqc/test1_filtered_1_fastqc.html",
+                "fastqc/test1_filtered_1_fastqc.zip",
+                "fastqc/test1_filtered_2_fastqc.html",
+                "fastqc/test1_filtered_2_fastqc.zip",
+                "fastqc/test1_raw_1_fastqc.html",
+                "fastqc/test1_raw_1_fastqc.zip",
+                "fastqc/test1_raw_2_fastqc.html",
+                "fastqc/test1_raw_2_fastqc.zip",
+                "fastqc/test2_filtered_1_fastqc.html",
+                "fastqc/test2_filtered_1_fastqc.zip",
+                "fastqc/test2_filtered_2_fastqc.html",
+                "fastqc/test2_filtered_2_fastqc.zip",
+                "fastqc/test2_raw_1_fastqc.html",
+                "fastqc/test2_raw_1_fastqc.zip",
+                "fastqc/test2_raw_2_fastqc.html",
+                "fastqc/test2_raw_2_fastqc.zip",
                 "filtered",
                 "filtered/test1.filtered.stats.txt",
                 "filtered/test2.filtered.stats.txt",
@@ -325,16 +336,16 @@
                 "bcftools_stats_vqc_Count_SNP.txt:md5,6be26ac08f8dc4804dfa51d1a564ba0e",
                 "bcftools_stats_vqc_Count_Transitions.txt:md5,6be26ac08f8dc4804dfa51d1a564ba0e",
                 "bcftools_stats_vqc_Count_Transversions.txt:md5,c73f3872cdb5f60bf2851b8a7b109a9d",
-                "fastqc-status-check-heatmap.txt:md5,d0658b76c5aebb3e630d13a0327e4760",
-                "fastqc_overrepresented_sequences_plot.txt:md5,db10c440e768d7a872a379a826cb17eb",
-                "fastqc_per_base_n_content_plot.txt:md5,8d93202b71be70f62544d9d4900f4e29",
-                "fastqc_per_base_sequence_quality_plot.txt:md5,2aca6f34ae4db00e39dc446b296c6645",
-                "fastqc_per_sequence_gc_content_plot_Counts.txt:md5,0340e771ba19609f4c2fbdafa38d0b77",
-                "fastqc_per_sequence_gc_content_plot_Percentages.txt:md5,0da4f4f69f66acb5b4b4b0aa1a757b2c",
-                "fastqc_per_sequence_quality_scores_plot.txt:md5,05117ba7a059a5f40e44b2ba76745550",
-                "fastqc_sequence_counts_plot.txt:md5,809914501d7f80747f45cff44f62808d",
-                "fastqc_sequence_duplication_levels_plot.txt:md5,7f96fb2908e43fd48a46e564090b4660",
-                "fastqc_sequence_length_distribution_plot.txt:md5,bb8f70ee631c2fb82a0ad972bbaddcf5",
+                "fastqc-status-check-heatmap.txt:md5,096868c72cd264b04f1398cee4bb158d",
+                "fastqc_overrepresented_sequences_plot.txt:md5,71f134d656a1aa9dae8a14fcba9b356e",
+                "fastqc_per_base_n_content_plot.txt:md5,a08829246cb3d65d67dee4ac1b4dfefe",
+                "fastqc_per_base_sequence_quality_plot.txt:md5,9ffc28e32336e23d8b25003a168864d3",
+                "fastqc_per_sequence_gc_content_plot_Counts.txt:md5,b696c224cefe325c904a80ed00cb6378",
+                "fastqc_per_sequence_gc_content_plot_Percentages.txt:md5,758dc43b4ac25ee10df4c7670507b503",
+                "fastqc_per_sequence_quality_scores_plot.txt:md5,6ee50ef01a7e527187ef11e916af29bf",
+                "fastqc_sequence_counts_plot.txt:md5,f4ca25aacec1f48c10c4b59709b58c3b",
+                "fastqc_sequence_duplication_levels_plot.txt:md5,29cf61408dbc7929b66b19199a892a41",
+                "fastqc_sequence_length_distribution_plot.txt:md5,ebe03ba8c59f9ffdb23d21d40341e49d",
                 "mosdepth-coverage-per-contig-single.txt:md5,227740cf92a1f18637050966b1e77feb",
                 "mosdepth-cumcoverage-dist-id.txt:md5,43ffc08faedc28a60433ddb092cdd949",
                 "mosdepth_cov_dist.txt:md5,80b98e62120696fcb530feaf8c51afa1",
@@ -342,7 +353,7 @@
                 "mosdepth_perchrom.txt:md5,227740cf92a1f18637050966b1e77feb",
                 "multiqc_bcftools_stats.txt:md5,1f03dff1cd0639a18838021939497882",
                 "multiqc_citations.txt:md5,5783d9b814a669ba248954b5a694312c",
-                "multiqc_fastqc.txt:md5,457a81de34b82ffd11f3154632a010dd",
+                "multiqc_fastqc.txt:md5,0e099166f6b656f4fd76bfa10fb98d1e",
                 "picard_MarkIlluminaAdapters_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
                 "picard_MeanQualityByCycle_histogram_1.txt:md5,d41d8cd98f00b204e9800998ecf8427e",
@@ -376,7 +387,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-17T12:20:29.52151251",
+        "timestamp": "2026-12-21T13:42:27.196657936",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.3"
