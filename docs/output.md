@@ -107,6 +107,8 @@ host records before parasite records.
 - `deepvariant/<sample_id>.vcf.gz.csi`: Index for the sample VCF.
 - `varcalls/cohort.wgs.ont.deepvariant.bcf.gz`: merged ONT cohort calls with AC, AN and AF tags.
 - `varcalls/cohort.wgs.ont.deepvariant.bcf.gz.csi`: Index for the ONT cohort BCF.
+- `varcalls/cohort.amplicon.ont.deepvariant.bcf.gz`: merged ONT amplicon cohort calls with AC, AN and AF tags.
+- `varcalls/cohort.amplicon.ont.deepvariant.bcf.gz.csi`: Index for the ONT amplicon cohort BCF.
 
 Cohort outputs use lowercase `cohort.<library_strategy>.<platform>.<caller>`
 prefixes. For example, the Illumina WGS HaplotypeCaller cohort is
