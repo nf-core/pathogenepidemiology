@@ -40,8 +40,8 @@ nextflow_workflow {
             assert workflow.success
             assert !workflow.trace.tasks().any { it.name.contains('CREATESEQUENCEDICTIONARY') }
             assert workflow.out.varcalls_s.collect { it[0] }.sort { it.id } == [
-                [id: 'DNBSEQ_WGS', instrument_platform: 'DNBSEQ', library_strategy: 'WGS'],
-                [id: 'ILLUMINA_WGS', instrument_platform: 'ILLUMINA', library_strategy: 'WGS']
+                [id: 'cohort.wgs.dnbseq.haplotypecaller', instrument_platform: 'DNBSEQ', library_strategy: 'WGS'],
+                [id: 'cohort.wgs.illumina.haplotypecaller', instrument_platform: 'ILLUMINA', library_strategy: 'WGS']
             ]
             assert workflow.trace.tasks().count { it.name.contains('GATK_MOI:GATK4_GENOMICSDBIMPORT (') } == 4
             assert workflow.trace.tasks().count { it.name.contains('GATK_MOI:BCFTOOLS_CONCAT (') } == 2
@@ -58,8 +58,8 @@ nextflow_workflow {
                 'sample3.Pf3D7_01_v3.g.vcf.gz', 'sample3.Pf3D7_02_v3.g.vcf.gz'
             ]
             assert new File("$outputDir/varcalls_by_chr").listFiles().findAll { it.name.endsWith('.vcf.gz') }.collect { it.name }.sort() == [
-                'DNBSEQ_WGS__Pf3D7_01_v3.vcf.gz', 'DNBSEQ_WGS__Pf3D7_02_v3.vcf.gz',
-                'ILLUMINA_WGS__Pf3D7_01_v3.vcf.gz', 'ILLUMINA_WGS__Pf3D7_02_v3.vcf.gz'
+                'cohort.wgs.dnbseq.haplotypecaller__Pf3D7_01_v3.vcf.gz', 'cohort.wgs.dnbseq.haplotypecaller__Pf3D7_02_v3.vcf.gz',
+                'cohort.wgs.illumina.haplotypecaller__Pf3D7_01_v3.vcf.gz', 'cohort.wgs.illumina.haplotypecaller__Pf3D7_02_v3.vcf.gz'
             ]
         }
     }

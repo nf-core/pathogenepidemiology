@@ -11,7 +11,7 @@ multiqc/multiqc_report.html
 fastqc/*_fastqc.{html,zip}
 pipeline_info/*.{html,json,txt,yml}
 genomicsdb/**
-varcalls/ILLUMINA_WGS.bcf.gz
+varcalls/cohort.wgs.illumina.haplotypecaller.bcf.gz
 varcalls_by_chr/*.vcf.gz
 varcalls_by_chr/*.vcf.gz.tbi
 varcalls_gvcf/*.g.vcf.gz
@@ -28,10 +28,10 @@ multiqc/multiqc_data/samtools_insert_size.txt
 multiqc/multiqc_data/picard_insert_size_Counts.txt
 multiqc/multiqc_data/picard_insert_size_Percentages.txt
 # Volatile: bgzf-mt block layout -> byte index floats; VCF content stable (nft-vcf)
-varcalls/ILLUMINA_WGS.bcf.gz.csi
+varcalls/cohort.wgs.illumina.haplotypecaller.bcf.gz.csi
 # Volatile annotated BCF and index checksums
-annotation/ILLUMINA_WGS.annotated.bcf.gz
-annotation/ILLUMINA_WGS.annotated.bcf.gz.csi
+annotation/cohort.wgs.illumina.haplotypecaller.annotated.bcf.gz
+annotation/cohort.wgs.illumina.haplotypecaller.annotated.bcf.gz.csi
 # Volatile: DP-histogram sections redraw with duplicate-flag order — core variant counts stay gated
-bcftools/ILLUMINA_WGS.bcftools_stats.txt
+bcftools/cohort.wgs.illumina.haplotypecaller.bcftools_stats.txt
 multiqc/multiqc_data/bcftools_stats_variant_depths.txt
