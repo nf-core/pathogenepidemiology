@@ -177,14 +177,13 @@ workflow PATHOGENEPIDEMIOLOGY {
         def ch_sample_meta = ch_wgs_bam_s
             .map { meta, _bam -> meta }
             .mix(ch_ont_variants.map { meta, _vcf, _index -> meta })
-            .map { meta ->
-                def cohort_id = "${meta.instrument_platform}_${meta.library_strategy}".toString()
-                tuple(cohort_id, meta + [cohort_id: cohort_id])
-            }
+            .map { meta -> tuple([meta.instrument_platform, meta.library_strategy], meta) }
         def ch_consensus_input = ch_cohort_variants
-            .map { meta, bcf, csi -> tuple(meta.id.toString(), bcf, csi) }
+            .map { meta, bcf, csi -> tuple([meta.instrument_platform, meta.library_strategy], meta.id, bcf, csi) }
             .combine(ch_sample_meta, by: 0)
-            .map { cohort_id, bcf, csi, sample_meta -> tuple(cohort_id, tuple(sample_meta, bcf, csi)) }
+            .map { _key, cohort_id, bcf, csi, sample_meta ->
+                tuple(cohort_id, tuple(sample_meta + [cohort_id: cohort_id], bcf, csi))
+            }
             .groupTuple()
             .flatMap { _cohort_id, samples ->
                 samples.collect { sample_meta, bcf, csi -> tuple(sample_meta + [cohort_size: samples.size()], bcf, csi) }

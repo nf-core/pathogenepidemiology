@@ -9,7 +9,8 @@ workflow PREPARE_COHORT {
     main:
     def ch_merge_input = ch_ont_variants
         .map { meta, variants, index ->
-            tuple([id: "${meta.instrument_platform}_${meta.library_strategy}", instrument_platform: meta.instrument_platform, library_strategy: meta.library_strategy], variants, index)
+            def cohort_id = "cohort.${meta.library_strategy.toLowerCase()}.ont.deepvariant".toString()
+            tuple([id: cohort_id, instrument_platform: meta.instrument_platform, library_strategy: meta.library_strategy], variants, index)
         }
         .groupTuple()
         .map { meta, variants, indexes -> tuple(meta, variants, indexes, []) }
