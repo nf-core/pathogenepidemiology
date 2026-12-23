@@ -34,15 +34,16 @@ nextflow_pipeline {
             )
             def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
 
-            def cohort = 'ILLUMINA_WGS'
+            def cohort = 'cohort.wgs.illumina.haplotypecaller'
             def requiredOutputs = [
                 "$outputDir/bcftools/ERR10375861.fa",
                 "$outputDir/bcftools/ERR10375871.fa",
                 "$outputDir/bcftools/ERR10375886.fa",
                 "$outputDir/varcalls/${cohort}.bcf.gz",
+                "$outputDir/varcalls/${cohort}.bcf.gz.csi",
                 "$outputDir/annotation/${cohort}.annotated.bcf.gz",
                 "$outputDir/annotation/${cohort}.annotated.bcf.gz.csi",
-                "$outputDir/mafft/${cohort}/contig_000001.fas",
+                "$outputDir/mafft/${cohort}/${cohort}.contig_000001.fas",
                 "$outputDir/concatenate/${cohort}.concatenated.fas",
                 "$outputDir/iqtree/${cohort}/${cohort}.treefile"
             ]
