@@ -290,12 +290,10 @@
                 "cohort.wgs.illumina.haplotypecaller.contig_000001.fa:md5,cf2ad71d366b8f0ef9f31d70ed8c40b0",
                 "ERR10375861.trimmed.stats.txt:md5,7be74c4dba13877588a3da84cbd28524",
                 "ERR10375871.trimmed.stats.txt:md5,dfbf076b6e4c5570c8c3b85abf0a6c23",
-                "ERR10375886.trimmed.stats.txt:md5,57cf53c9286bf3bd3eb4e56c78a6a163",
-                "cohort.wgs.illumina.haplotypecaller_norm.vcf.gz:md5,7ef2cb1fa4fed7f9b3183e50b2d08863",
-                "cohort.wgs.illumina.haplotypecaller_norm.vcf.gz.csi:md5,a4617e820ae878b53013a3029b75c44a"
+                "ERR10375886.trimmed.stats.txt:md5,57cf53c9286bf3bd3eb4e56c78a6a163"
             ]
         ],
-        "timestamp": "2026-12-23T12:25:12.754238594",
+        "timestamp": "2026-12-23T23:08:49.254783493",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.6"
