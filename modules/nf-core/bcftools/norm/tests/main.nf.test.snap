@@ -7,7 +7,7 @@
                         {
                             "id": "test"
                         },
-                        "test_norm.vcf:md5,63e5adbaf3dd94550e9e3d7935dd28db"
+                        "test_norm.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
                 "1": [
@@ -28,7 +28,7 @@
                         {
                             "id": "test"
                         },
-                        "test_norm.vcf:md5,63e5adbaf3dd94550e9e3d7935dd28db"
+                        "test_norm.vcf.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
                     ]
                 ],
                 "versions_bcftools": [
@@ -40,10 +40,10 @@
                 ]
             }
         ],
-        "timestamp": "2026-10-28T10:07:34.218412",
+        "timestamp": "2026-12-24T13:57:25.944009908",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.4"
+            "nextflow": "26.04.6"
         }
     },
     "sarscov2 - [ vcf, [] ], fasta - stub": {

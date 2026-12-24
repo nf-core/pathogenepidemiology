@@ -367,7 +367,8 @@ nextflow_process {
 
     test("sarscov2 - [ vcf, tbi ], fasta - vcf_gz output - stub") {
 
-        config "./nextflow.vcf.config"
+        config "./nextflow.vcf_gz.config"
+        options "-stub"
 
         when {
             process {
