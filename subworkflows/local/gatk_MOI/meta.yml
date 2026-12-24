@@ -21,6 +21,7 @@ components:
   - gatk4/variantrecalibrator
   - gatk4/applyvqsr
   - bcftools/concat
+  - bcftools/norm
 input:
   - ch_aligned_s:
       description: "Aligned short-read BAMs per sample. Metadata includes instrument_platform and library_strategy. Structure: [ val(meta), path(bam) ]"

@@ -31,6 +31,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - [BBDuk](#bbduk) - Non-ONT adapter trimming and contaminant filtering
 - [ONT alignment](#ont-alignment) - Competitive mapping and selection of primary parasite alignments
 - [ONT variant calling](#ont-variant-calling) - Per-sample DeepVariant calls for ONT WGS
+- [Cohort variant normalization](#cohort-variant-normalization) - Reference normalization of concatenated cohort VCFs
 - [Variant annotation](#variant-annotation) - bcftools csq or fastVEP consequence annotation of the cohort BCF
 - [Phylogeny](#phylogeny) - IQ-TREE phylogenetic inference per cohort
 - [MultiQC](#multiqc) - Aggregate report describing results and QC from the whole pipeline
@@ -117,6 +118,11 @@ host records before parasite records.
 Cohort outputs use lowercase `cohort.<library_strategy>.<platform>.<caller>`
 prefixes. For example, the Illumina WGS HaplotypeCaller cohort is
 `cohort.wgs.illumina.haplotypecaller`.
+
+### Cohort variant normalization
+
+- `varcalls/<cohort_id>_norm.vcf.gz`: Reference-normalized cohort VCF produced by `GATK_MOI` after cohort concatenation. Variants are left-aligned and checked against the query reference.
+- `varcalls/<cohort_id>_norm.vcf.gz.csi`: CSI index for the normalized cohort VCF.
 
 ### Variant annotation
 
