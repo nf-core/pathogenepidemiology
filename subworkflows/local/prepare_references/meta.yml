@@ -27,6 +27,9 @@ input:
   - host_fasta:
       type: string
       description: Optional existing local .fa, .fasta or .fna file (optionally .gz), overriding hosturl.
+  - minimap2_index:
+      type: string
+      description: Optional existing local Minimap2 .mmi index for ONT alignment, validated for the map-ont preset and exact reference contigs and lengths.
   - gff:
       type: string
       description: Optional existing local .gff or .gff3 annotation resource; defaults to the bundled P. falciparum GFF.
@@ -49,5 +52,5 @@ output:
   - gff:
       description: "GFF/GFF3 annotation resource checked for every query FASTA index contig, or an empty channel when annotation is skipped. Structure: [ val(meta), path(gff) ]"
   - ont_index:
-      description: "Shared ONT minimap2 index of the query FASTA alone or the validated combined query and host FASTA. Structure: [ val(meta), path(index) ]"
+      description: "Supplied or generated ONT minimap2 index of the query FASTA alone or the combined query and host FASTA. Structure: [ val(meta), path(index) ]"
 authors: []

@@ -57,6 +57,7 @@ workflow PATHOGENEPIDEMIOLOGY {
         params.hosturl,
         params.query_fasta,
         params.host_fasta,
+        params.minimap2_index,
         params.gff,
         params.skip_annotation,
         ch_ont_present,

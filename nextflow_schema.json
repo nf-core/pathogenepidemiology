@@ -50,7 +50,7 @@
                     "exists": true,
                     "pattern": "^.+\\.(fa|fasta|fna)(\\.gz)?$",
                     "description": "Local query reference FASTA (.fa, .fasta or .fna, optionally gzipped), overriding queryurl. Reuses exact adjacent FASTA, dictionary and complete BWA-MEM3 indexes; builds missing classes only. Basename must be shell-safe.",
-                    "help_text": "For /refs/query.fa (or query.fa.gz), optional auxiliary files are /refs/query.fa.fai, /refs/query.dict and all five /refs/query.fa.{0123,amb,ann,bwt.2bit.64,pac} sidecars. Only exact regular readable files are accepted. A partial BWA-MEM3 set is rebuilt in full; .gz.fai and .gzi are not reused. ONT builds a minimap2 index from the query reference and, when supplied, the host reference. Supplied indexes must match the reference and tool versions. Basenames must start with an ASCII letter, digit or underscore and contain only ASCII letters, digits, dots, underscores and hyphens.",
+                    "help_text": "For /refs/query.fa (or query.fa.gz), optional auxiliary files are /refs/query.fa.fai, /refs/query.dict and all five /refs/query.fa.{0123,amb,ann,bwt.2bit.64,pac} sidecars. Only exact regular readable files are accepted. A partial BWA-MEM3 set is rebuilt in full; .gz.fai and .gzi are not reused. ONT builds a minimap2 index from the query reference and, when supplied, the host reference unless --minimap2_index is supplied. Supplied indexes must match the reference and tool versions. Basenames must start with an ASCII letter, digit or underscore and contain only ASCII letters, digits, dots, underscores and hyphens.",
                     "fa_icon": "far fa-file-code"
                 },
                 "host_fasta": {
@@ -59,6 +59,15 @@
                     "exists": true,
                     "pattern": "^.+\\.(fa|fasta|fna)(\\.gz)?$",
                     "description": "Optional local host reference FASTA (.fa, .fasta or .fna, optionally gzipped). Overrides hosturl and enables competitive ONT alignment. Host contig IDs must not occur in the query FASTA. Basename must start with an ASCII letter, digit or underscore and contain only ASCII letters, digits, dots, underscores and hyphens.",
+                    "fa_icon": "far fa-file-code"
+                },
+                "minimap2_index": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "pattern": "^.+\\.mmi$",
+                    "description": "Optional pre-built local Minimap2 index (.mmi) for ONT alignment. Must match the map-ont preset (k=15, w=10, non-HPC) and the exact contigs and lengths of the query reference (plus host reference when supplied).",
+                    "help_text": "Reuses an existing .mmi index (for example one previously generated with `minimap2 -x map-ont -d ...`) instead of running FIND_CONCATENATE, FALINT and MINIMAP2_INDEX. Supply a query-only index when no host reference is used, or a combined query+host index when --host_fasta or --hosturl is set. Basenames must start with an ASCII letter, digit or underscore and contain only ASCII letters, digits, dots, underscores and hyphens.",
                     "fa_icon": "far fa-file-code"
                 },
                 "queryurl": {
