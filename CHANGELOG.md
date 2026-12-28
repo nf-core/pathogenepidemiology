@@ -15,6 +15,8 @@ Initial release of nf-core/pathogenepidemiology, created with the [nf-core](http
 
 ### `Fixed`
 
+- Encode missing genotypes as `N` in per-sample consensus FASTA sequences generated from cohort VCFs.
+
 ### `Dependencies`
 
 ### `Deprecated`

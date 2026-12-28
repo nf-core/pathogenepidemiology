@@ -26,9 +26,14 @@ nextflow_process {
                 def seq = path(fa).readLines().findAll { line -> !line.startsWith('>') }.join()
                 [ (meta.id): seq[99] + seq[199] ]
             }
+            def headers = process.out.fasta.collectEntries { meta, fa ->
+                def header = path(fa).readLines().find { line -> line.startsWith('>') }
+                [ (meta.id): header ]
+            }
             assertAll(
                 { assert process.success },
-                { assert bases == [sample_a: 'GN', sample_b: 'AT'] }
+                { assert bases == [sample_a: 'GN', sample_b: 'AT'] },
+                { assert headers.every { id, header -> header.startsWith(">MT192765.1 ") } }
             )
         }
     }
