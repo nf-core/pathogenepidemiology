@@ -66,8 +66,8 @@
                     "format": "file-path",
                     "exists": true,
                     "pattern": "^.+\\.mmi$",
-                    "description": "Optional pre-built local Minimap2 index (.mmi) for ONT alignment. Must match the map-ont preset (k=15, w=10, non-HPC) and the exact contigs and lengths of the query reference (plus host reference when supplied).",
-                    "help_text": "Reuses an existing .mmi index (for example one previously generated with `minimap2 -x map-ont -d ...`) instead of running FIND_CONCATENATE, FALINT and MINIMAP2_INDEX. Supply a query-only index when no host reference is used, or a combined query+host index when --host_fasta or --hosturl is set. Basenames must start with an ASCII letter, digit or underscore and contain only ASCII letters, digits, dots, underscores and hyphens.",
+                    "description": "Optional pre-built local Minimap2 index (.mmi) for ONT alignment. Basename must be shell-safe.",
+                    "help_text": "Reuses an existing .mmi index (for example one built with minimap2 -x map-ont -d) instead of running FIND_CONCATENATE, FALINT and MINIMAP2_INDEX. Supply a query-only index when no host reference is used, or a combined query+host index when --host_fasta or --hosturl is set. Index/reference identity and binary compatibility are the user's responsibility. Basenames must start with an ASCII letter, digit or underscore and contain only ASCII letters, digits, dots, underscores and hyphens.",
                     "fa_icon": "far fa-file-code"
                 },
                 "queryurl": {

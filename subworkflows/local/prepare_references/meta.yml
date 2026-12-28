@@ -29,7 +29,7 @@ input:
       description: Optional existing local .fa, .fasta or .fna file (optionally .gz), overriding hosturl.
   - minimap2_index:
       type: string
-      description: Optional existing local Minimap2 .mmi index for ONT alignment, validated for the map-ont preset and exact reference contigs and lengths.
+      description: Optional existing local Minimap2 .mmi index for ONT alignment. Index/reference identity and map-ont binary compatibility are the user's responsibility.
   - gff:
       type: string
       description: Optional existing local .gff or .gff3 annotation resource; defaults to the bundled P. falciparum GFF.

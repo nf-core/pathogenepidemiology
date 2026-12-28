@@ -72,58 +72,6 @@ def validateGffContigs(gff, fai) {
     }
 }
 
-def parseMinimap2Index(mmiFile) {
-    // Minimap2 .mmi v2 header: magic "MMI\x02", then little-endian uint32 w, k, b, n_seq, flag,
-    // followed by n_seq entries of (uint8 name_len, utf8 name, uint32 seq_len).
-    def contigs = [:]
-    mmiFile.withInputStream { stream ->
-        def magic = stream.readNBytes(4)
-        if (magic.length != 4 || new String(magic, java.nio.charset.StandardCharsets.US_ASCII) != 'MMI\u0002') {
-            error("--minimap2_index is not a valid Minimap2 v2 index (expected MMI v2 header): ${mmiFile}")
-        }
-        def header = stream.readNBytes(20)
-        if (header.length != 20) {
-            error("--minimap2_index header is truncated: ${mmiFile}")
-        }
-        def buf = java.nio.ByteBuffer.wrap(header).order(java.nio.ByteOrder.LITTLE_ENDIAN)
-        def w = Integer.toUnsignedLong(buf.getInt())
-        def k = Integer.toUnsignedLong(buf.getInt())
-        def _b = Integer.toUnsignedLong(buf.getInt())
-        def nSeq = Integer.toUnsignedLong(buf.getInt())
-        def flag = Integer.toUnsignedLong(buf.getInt())
-        if (w != 10L || k != 15L || (flag & 1L) != 0L) {
-            error("--minimap2_index is not compatible with '-x map-ont' (expected k=15, w=10, HPC=false; got k=${k}, w=${w}, HPC=${(flag & 1L) != 0L}): ${mmiFile}")
-        }
-        if ((flag & 4L) != 0L) {
-            error("--minimap2_index was built without sequence names and cannot be validated against the reference FASTA: ${mmiFile}")
-        }
-        if (nSeq == 0L) {
-            error("--minimap2_index contains no target sequences: ${mmiFile}")
-        }
-        (0L..<nSeq).each { i ->
-            def nameLenByte = stream.read()
-            if (nameLenByte < 0) {
-                error("--minimap2_index sequence table is truncated at entry ${i}: ${mmiFile}")
-            }
-            if (nameLenByte == 0) {
-                error("--minimap2_index contains an empty contig name at entry ${i}: ${mmiFile}")
-            }
-            def nameBytes = stream.readNBytes(nameLenByte)
-            def lenBytes = stream.readNBytes(4)
-            if (nameBytes.length != nameLenByte || lenBytes.length != 4) {
-                error("--minimap2_index sequence table is truncated at entry ${i}: ${mmiFile}")
-            }
-            def name = new String(nameBytes, java.nio.charset.StandardCharsets.UTF_8)
-            def seqLen = Integer.toUnsignedLong(java.nio.ByteBuffer.wrap(lenBytes).order(java.nio.ByteOrder.LITTLE_ENDIAN).getInt())
-            if (contigs.containsKey(name)) {
-                error("--minimap2_index contains duplicate contig ID '${name}': ${mmiFile}")
-            }
-            contigs[name] = seqLen
-        }
-    }
-    return [file: mmiFile, contigs: contigs]
-}
-
 def localMinimap2Index(value) {
     if (!(value instanceof CharSequence) || value.contains('://') || !(value ==~ /.+\.mmi$/)) {
         error("--minimap2_index must be a single local Minimap2 index file (.mmi).")
@@ -133,105 +81,11 @@ def localMinimap2Index(value) {
         error("--minimap2_index must be a readable local file: ${value}")
     }
     if (!(index.name ==~ /[A-Za-z0-9_][A-Za-z0-9_.-]*/)) {
-        error("--minimap2_index basename must start with an ASCII letter, digit or underscore and contain only letters, digits, dots, underscores and hyphens: ${index.name}")
+        error("--minimap2_index basename must start with a letter, digit or underscore and contain only letters, digits, dots, underscores and hyphens: ${index.name}")
     }
-    return parseMinimap2Index(index)
+    return index
 }
 
-def readFaiContigLengths(fai) {
-    def contigs = [:]
-    fai.eachLine { line ->
-        def trimmed = line.trim()
-        if (trimmed) {
-            def cols = trimmed.split('\t', -1)
-            if (cols.size() < 2) {
-                error("Malformed FASTA index entry in ${fai.name}: ${line}")
-            }
-            contigs[cols[0]] = cols[1].toLong()
-        }
-    }
-    if (contigs.isEmpty()) {
-        error("Cannot validate --minimap2_index: query FASTA index ${fai.name} is empty.")
-    }
-    return contigs
-}
-
-def readFastaContigLengths(fasta) {
-    def contigs = [:]
-    def currentName = null
-    def currentLen = 0L
-    fasta.eachLine { line ->
-        def trimmed = line.trim()
-        if (trimmed) {
-            if (trimmed.startsWith('>')) {
-                if (currentName != null) {
-                    if (currentLen == 0L) {
-                        error("Host FASTA ${fasta.name} contains an empty sequence record '${currentName}'.")
-                    }
-                    contigs[currentName] = currentLen
-                }
-                def header = trimmed.substring(1).trim()
-                if (!header) {
-                    error("Host FASTA ${fasta.name} contains an empty sequence header.")
-                }
-                currentName = header.split(/\s+/, 2)[0]
-                if (contigs.containsKey(currentName)) {
-                    error("Host FASTA ${fasta.name} contains duplicate contig ID '${currentName}'.")
-                }
-                currentLen = 0L
-            }
-            else {
-                if (currentName == null) {
-                    error("Host FASTA ${fasta.name} has sequence data before the first header.")
-                }
-                currentLen += trimmed.replaceAll(/\s+/, '').length()
-            }
-        }
-    }
-    if (currentName != null) {
-        if (currentLen == 0L) {
-            error("Host FASTA ${fasta.name} contains an empty sequence record '${currentName}'.")
-        }
-        contigs[currentName] = currentLen
-    }
-    if (contigs.isEmpty()) {
-        error("Host FASTA ${fasta.name} contains no sequences.")
-    }
-    return contigs
-}
-
-def validateMinimap2Index(mmiInfo, queryFai, hostFasta) {
-    def expected = readFaiContigLengths(queryFai)
-    def hasHost = hostFasta != null && !(hostFasta instanceof List && hostFasta.isEmpty())
-    if (hasHost) {
-        def hostContigs = readFastaContigLengths(hostFasta)
-        def overlap = expected.keySet().intersect(hostContigs.keySet())
-        if (!overlap.isEmpty()) {
-            error("Duplicate contig IDs between query and host references: ${overlap.sort().join(', ')}. Use disjoint contig IDs before running ONT alignment.")
-        }
-        expected.putAll(hostContigs)
-    }
-    def actual = mmiInfo.contigs
-    if (actual != expected) {
-        def missing = (expected.keySet() - actual.keySet()).sort()
-        def extra = (actual.keySet() - expected.keySet()).sort()
-        def mismatched = expected.keySet().intersect(actual.keySet()).findAll { name -> expected[name] != actual[name] }.sort()
-        def details = []
-        if (missing) {
-            details << "missing: ${missing.take(10).join(', ')}${missing.size() > 10 ? ' ...' : ''}"
-        }
-        if (extra) {
-            details << "unexpected: ${extra.take(10).join(', ')}${extra.size() > 10 ? ' ...' : ''}"
-        }
-        if (mismatched) {
-            details << "length mismatch: ${mismatched.take(10).collect { name -> "${name} (index=${actual[name]}, ref=${expected[name]})" }.join(', ')}${mismatched.size() > 10 ? ' ...' : ''}"
-        }
-        def role = hasHost ? 'combined query + host' : 'query-only'
-        error("--minimap2_index (${mmiInfo.file.name}) does not match the ${role} reference (${details.join('; ')}).")
-    }
-}
-
-// WGET takes metadata, an explicit URL (part of the task cache key), and a suffix.
 def referenceUriToTuple(url) {
     def path = file(file(new URI(url.toString()).path).name)
     tuple([id: path.baseName], url, path.extension)
@@ -303,16 +157,15 @@ workflow PREPARE_REFERENCES {
         ? queryfasta.map { meta, fasta -> tuple(meta, auxiliaryFiles.dict) }
         : GATK4_CREATESEQUENCEDICTIONARY(queryfasta).dict
     // ONT-only work is gated by raw sample presence, independently of Filtlong.
-    def ont_query = queryfasta.combine(ch_ont_present).map { meta, fasta, _present -> tuple(meta, fasta) }
     if (local_mmi != null) {
-        ch_ont_index = (host != null ? queryfai.combine(hostfasta) : queryfai.map { meta, fai -> tuple(meta, fai, []) })
+        ch_ont_index = queryfasta
             .combine(ch_ont_present)
-            .map { meta, fai, host_reference, _present ->
-                validateMinimap2Index(local_mmi, fai, host_reference)
-                return tuple([id: host != null ? 'parasite_host' : meta.id], local_mmi.file)
+            .map { meta, _fasta, _present ->
+                tuple([id: host != null ? 'parasite_host' : meta.id], local_mmi)
             }
     }
     else {
+        def ont_query = queryfasta.combine(ch_ont_present).map { meta, fasta, _present -> tuple(meta, fasta) }
         if (host != null) {
             FIND_CONCATENATE(
                 ont_query.combine(hostfasta).map { _meta, parasite, host_reference -> tuple([id: 'parasite_host'], [parasite, host_reference]) }

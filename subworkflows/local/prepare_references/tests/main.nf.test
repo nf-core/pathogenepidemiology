@@ -301,7 +301,7 @@ nextflow_workflow {
         }
     }
 
-    test("reuses valid map-ont minimap2 index for query-only reference") {
+    test("reuses minimap2 index for query-only reference") {
         tag "ont"
         options '-stub-run'
         when {
@@ -309,18 +309,7 @@ nextflow_workflow {
                 def fixtures = new File("$outputDir/fixtures").tap { mkdirs() }
                 new File(fixtures, 'query.fa').text = '>chr1 parasite\nACGTACGT\n'
                 new File(fixtures, 'query.fa.fai').text = 'chr1\t8\t15\t8\t9\n'
-                def mmi = new File(fixtures, 'query.mmi')
-                def baos = new ByteArrayOutputStream()
-                baos.write('MMI'.getBytes(java.nio.charset.StandardCharsets.US_ASCII))
-                baos.write(2)
-                def hdr = java.nio.ByteBuffer.allocate(20).order(java.nio.ByteOrder.LITTLE_ENDIAN)
-                hdr.putInt(10).putInt(15).putInt(14).putInt(1).putInt(0)
-                baos.write(hdr.array())
-                def nameBytes = 'chr1'.getBytes(java.nio.charset.StandardCharsets.UTF_8)
-                baos.write(nameBytes.length)
-                baos.write(nameBytes)
-                baos.write(java.nio.ByteBuffer.allocate(4).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(8).array())
-                mmi.bytes = baos.toByteArray()
+                new File(fixtures, 'query.mmi').text = 'dummy-mmi'
                 outdir = "$outputDir"
             }
             workflow {
@@ -347,7 +336,7 @@ nextflow_workflow {
         }
     }
 
-    test("reuses valid map-ont minimap2 index for combined query and host references") {
+    test("reuses minimap2 index for combined query and host reference") {
         tag "ont"
         options '-stub-run'
         when {
@@ -355,21 +344,8 @@ nextflow_workflow {
                 def fixtures = new File("$outputDir/fixtures").tap { mkdirs() }
                 new File(fixtures, 'z_parasite.fa').text = '>chr1 parasite\nACGTACGT\n'
                 new File(fixtures, 'z_parasite.fa.fai').text = 'chr1\t8\t15\t8\t9\n'
-                new File(fixtures, 'a_host.fa').text = '>host1 host\nTTTTGGGGAAAA\n'
-                def mmi = new File(fixtures, 'parasite_host.mmi')
-                def baos = new ByteArrayOutputStream()
-                baos.write('MMI'.getBytes(java.nio.charset.StandardCharsets.US_ASCII))
-                baos.write(2)
-                def hdr = java.nio.ByteBuffer.allocate(20).order(java.nio.ByteOrder.LITTLE_ENDIAN)
-                hdr.putInt(10).putInt(15).putInt(14).putInt(2).putInt(0)
-                baos.write(hdr.array())
-                [['chr1', 8], ['host1', 12]].each { name, seqLen ->
-                    def nameBytes = name.getBytes(java.nio.charset.StandardCharsets.UTF_8)
-                    baos.write(nameBytes.length)
-                    baos.write(nameBytes)
-                    baos.write(java.nio.ByteBuffer.allocate(4).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(seqLen).array())
-                }
-                mmi.bytes = baos.toByteArray()
+                new File(fixtures, 'a_host.fa').text = '>host1 host\nTTTTGGGG\n'
+                new File(fixtures, 'parasite_host.mmi').text = 'dummy-mmi'
                 outdir = "$outputDir"
             }
             workflow {
@@ -396,53 +372,7 @@ nextflow_workflow {
         }
     }
 
-    test("rejects query-only minimap2 index when host reference is supplied") {
-        tag "ont"
-        options '-stub-run'
-        when {
-            params {
-                def fixtures = new File("$outputDir/fixtures").tap { mkdirs() }
-                new File(fixtures, 'z_parasite.fa').text = '>chr1 parasite\nACGTACGT\n'
-                new File(fixtures, 'z_parasite.fa.fai').text = 'chr1\t8\t15\t8\t9\n'
-                new File(fixtures, 'a_host.fa').text = '>host1 host\nTTTTGGGG\n'
-                def mmi = new File(fixtures, 'query_only.mmi')
-                def baos = new ByteArrayOutputStream()
-                baos.write('MMI'.getBytes(java.nio.charset.StandardCharsets.US_ASCII))
-                baos.write(2)
-                def hdr = java.nio.ByteBuffer.allocate(20).order(java.nio.ByteOrder.LITTLE_ENDIAN)
-                hdr.putInt(10).putInt(15).putInt(14).putInt(1).putInt(0)
-                baos.write(hdr.array())
-                def nameBytes = 'chr1'.getBytes(java.nio.charset.StandardCharsets.UTF_8)
-                baos.write(nameBytes.length)
-                baos.write(nameBytes)
-                baos.write(java.nio.ByteBuffer.allocate(4).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(8).array())
-                mmi.bytes = baos.toByteArray()
-                outdir = "$outputDir"
-            }
-            workflow {
-                '''
-                def fixtures = file(params.outdir).resolve('fixtures')
-                input[0] = null
-                input[1] = null
-                input[2] = fixtures.resolve('z_parasite.fa').toString()
-                input[3] = fixtures.resolve('a_host.fa').toString()
-                input[4] = fixtures.resolve('query_only.mmi').toString()
-                input[5] = null
-                input[6] = true
-                input[7] = channel.of(true)
-                '''
-            }
-        }
-        then {
-            assert !workflow.success
-            def error = workflow.errorReport ?: (workflow.stdout + workflow.stderr).join('\n')
-            assert error.contains('does not match the combined query + host reference')
-            assert error.contains('missing: host1')
-            assert !workflow.trace.tasks().any { it.name ==~ /.*:(FIND_CONCATENATE|FALINT|MINIMAP2_INDEX)( .*)?/ }
-        }
-    }
-
-    test("rejects combined minimap2 index when host reference is absent") {
+    test("ignores minimap2 index when no ONT reads are present") {
         tag "ont"
         options '-stub-run'
         when {
@@ -450,20 +380,7 @@ nextflow_workflow {
                 def fixtures = new File("$outputDir/fixtures").tap { mkdirs() }
                 new File(fixtures, 'query.fa').text = '>chr1 parasite\nACGTACGT\n'
                 new File(fixtures, 'query.fa.fai').text = 'chr1\t8\t15\t8\t9\n'
-                def mmi = new File(fixtures, 'parasite_host.mmi')
-                def baos = new ByteArrayOutputStream()
-                baos.write('MMI'.getBytes(java.nio.charset.StandardCharsets.US_ASCII))
-                baos.write(2)
-                def hdr = java.nio.ByteBuffer.allocate(20).order(java.nio.ByteOrder.LITTLE_ENDIAN)
-                hdr.putInt(10).putInt(15).putInt(14).putInt(2).putInt(0)
-                baos.write(hdr.array())
-                [['chr1', 8], ['host1', 8]].each { name, seqLen ->
-                    def nameBytes = name.getBytes(java.nio.charset.StandardCharsets.UTF_8)
-                    baos.write(nameBytes.length)
-                    baos.write(nameBytes)
-                    baos.write(java.nio.ByteBuffer.allocate(4).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(seqLen).array())
-                }
-                mmi.bytes = baos.toByteArray()
+                new File(fixtures, 'query.mmi').text = 'dummy-mmi'
                 outdir = "$outputDir"
             }
             workflow {
@@ -473,66 +390,21 @@ nextflow_workflow {
                 input[1] = null
                 input[2] = fixtures.resolve('query.fa').toString()
                 input[3] = null
-                input[4] = fixtures.resolve('parasite_host.mmi').toString()
+                input[4] = fixtures.resolve('query.mmi').toString()
                 input[5] = null
                 input[6] = true
-                input[7] = channel.of(true)
+                input[7] = channel.empty()
                 '''
             }
         }
         then {
-            assert !workflow.success
-            def error = workflow.errorReport ?: (workflow.stdout + workflow.stderr).join('\n')
-            assert error.contains('does not match the query-only reference')
-            assert error.contains('unexpected: host1')
+            assert workflow.success
+            assert workflow.out.ont_index.isEmpty()
             assert !workflow.trace.tasks().any { it.name ==~ /.*:(FIND_CONCATENATE|FALINT|MINIMAP2_INDEX)( .*)?/ }
         }
     }
 
-    test("rejects incompatible non-map-ont minimap2 index before running tasks") {
-        tag "ont"
-        options '-stub-run'
-        when {
-            params {
-                def fixtures = new File("$outputDir/fixtures").tap { mkdirs() }
-                new File(fixtures, 'query.fa').text = '>chr1 parasite\nACGTACGT\n'
-                def mmi = new File(fixtures, 'sr.mmi')
-                def baos = new ByteArrayOutputStream()
-                baos.write('MMI'.getBytes(java.nio.charset.StandardCharsets.US_ASCII))
-                baos.write(2)
-                def hdr = java.nio.ByteBuffer.allocate(20).order(java.nio.ByteOrder.LITTLE_ENDIAN)
-                hdr.putInt(11).putInt(21).putInt(14).putInt(1).putInt(0)
-                baos.write(hdr.array())
-                def nameBytes = 'chr1'.getBytes(java.nio.charset.StandardCharsets.UTF_8)
-                baos.write(nameBytes.length)
-                baos.write(nameBytes)
-                baos.write(java.nio.ByteBuffer.allocate(4).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(8).array())
-                mmi.bytes = baos.toByteArray()
-                outdir = "$outputDir"
-            }
-            workflow {
-                '''
-                def fixtures = file(params.outdir).resolve('fixtures')
-                input[0] = null
-                input[1] = null
-                input[2] = fixtures.resolve('query.fa').toString()
-                input[3] = null
-                input[4] = fixtures.resolve('sr.mmi').toString()
-                input[5] = null
-                input[6] = true
-                input[7] = channel.of(true)
-                '''
-            }
-        }
-        then {
-            assert !workflow.success
-            def error = workflow.errorReport ?: (workflow.stdout + workflow.stderr).join('\n')
-            assert error.contains("not compatible with '-x map-ont'")
-            assert workflow.trace.tasks().isEmpty()
-        }
-    }
-
-    test("rejects missing or non-mmi minimap2 index path before running tasks") {
+    test("rejects non-mmi minimap2 index path before running tasks") {
         tag "ont"
         options '-stub-run'
         when {
@@ -556,6 +428,64 @@ nextflow_workflow {
             assert !workflow.success
             def error = workflow.errorReport ?: (workflow.stdout + workflow.stderr).join('\n')
             assert error.contains('--minimap2_index must be a single local Minimap2 index file (.mmi).')
+            assert workflow.trace.tasks().isEmpty()
+        }
+    }
+
+    test("rejects missing minimap2 index file before running tasks") {
+        tag "ont"
+        options '-stub-run'
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            workflow {
+                """
+                input[0] = null
+                input[1] = null
+                input[2] = '${projectDir}/assets/Plasmodium_falciparum.GCA000002765v3.dna.toplevel.fa'
+                input[3] = null
+                input[4] = '${outputDir}/missing.mmi'
+                input[5] = null
+                input[6] = true
+                input[7] = channel.of(true)
+                """
+            }
+        }
+        then {
+            assert !workflow.success
+            def error = workflow.errorReport ?: (workflow.stdout + workflow.stderr).join('\n')
+            assert error.contains('--minimap2_index must be a readable local file:')
+            assert workflow.trace.tasks().isEmpty()
+        }
+    }
+
+    test("rejects minimap2 index with unsafe basename before running tasks") {
+        tag "ont"
+        options '-stub-run'
+        when {
+            params {
+                def fixtures = new File("$outputDir/fixtures").tap { mkdirs() }
+                new File(fixtures, 'bad name.mmi').text = 'dummy-mmi'
+                outdir = "$outputDir"
+            }
+            workflow {
+                """
+                input[0] = null
+                input[1] = null
+                input[2] = '${projectDir}/assets/Plasmodium_falciparum.GCA000002765v3.dna.toplevel.fa'
+                input[3] = null
+                input[4] = file(params.outdir).resolve('fixtures/bad name.mmi').toString()
+                input[5] = null
+                input[6] = true
+                input[7] = channel.of(true)
+                """
+            }
+        }
+        then {
+            assert !workflow.success
+            def error = workflow.errorReport ?: (workflow.stdout + workflow.stderr).join('\n')
+            assert error.contains('--minimap2_index basename must start with a letter, digit or underscore')
             assert workflow.trace.tasks().isEmpty()
         }
     }
