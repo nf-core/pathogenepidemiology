@@ -161,6 +161,9 @@ workflow PREPARE_REFERENCES {
         ch_ont_index = queryfasta
             .combine(ch_ont_present)
             .map { meta, _fasta, _present ->
+                if (host != null) {
+                    log.warn("Using --minimap2_index (${local_mmi.name}) with a host reference: assuming the index covers both query and host references; duplicate contig ID check (FALINT) was skipped.")
+                }
                 tuple([id: host != null ? 'parasite_host' : meta.id], local_mmi)
             }
     }

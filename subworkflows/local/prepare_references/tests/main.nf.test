@@ -333,6 +333,9 @@ nextflow_workflow {
             def (meta, index) = workflow.out.ont_index[0]
             assert meta.id == 'query'
             assert file(index) == file("$outputDir/fixtures/query.mmi")
+            def nextflowLog = new File(new File("$outputDir").parentFile, 'meta/nextflow.log')
+            assert nextflowLog.exists()
+            assert !nextflowLog.text.contains('duplicate contig ID check (FALINT) was skipped')
         }
     }
 
@@ -369,6 +372,9 @@ nextflow_workflow {
             def (meta, index) = workflow.out.ont_index[0]
             assert meta.id == 'parasite_host'
             assert file(index) == file("$outputDir/fixtures/parasite_host.mmi")
+            def nextflowLog = new File(new File("$outputDir").parentFile, 'meta/nextflow.log')
+            assert nextflowLog.exists()
+            assert nextflowLog.text.contains('duplicate contig ID check (FALINT) was skipped')
         }
     }
 
@@ -486,6 +492,34 @@ nextflow_workflow {
             assert !workflow.success
             def error = workflow.errorReport ?: (workflow.stdout + workflow.stderr).join('\n')
             assert error.contains('--minimap2_index basename must start with a letter, digit or underscore')
+            assert workflow.trace.tasks().isEmpty()
+        }
+    }
+
+    test("rejects remote URL minimap2 index before running tasks") {
+        tag "ont"
+        options '-stub-run'
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            workflow {
+                """
+                input[0] = null
+                input[1] = null
+                input[2] = '${projectDir}/assets/Plasmodium_falciparum.GCA000002765v3.dna.toplevel.fa'
+                input[3] = null
+                input[4] = 'https://example.invalid/query.mmi'
+                input[5] = null
+                input[6] = true
+                input[7] = channel.of(true)
+                """
+            }
+        }
+        then {
+            assert !workflow.success
+            def error = workflow.errorReport ?: (workflow.stdout + workflow.stderr).join('\n')
+            assert error.contains('--minimap2_index must be a single local Minimap2 index file (.mmi).')
             assert workflow.trace.tasks().isEmpty()
         }
     }
