@@ -31,6 +31,22 @@ RUN MAIN WORKFLOW
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
  */
 
+def validateLibraryStrategy(meta) {
+    def supported = ['WGS', 'AMPLICON']
+    def strategy = meta?.library_strategy
+    if (strategy instanceof CharSequence) {
+        strategy = strategy.toString()
+    }
+    if (!(strategy in supported)) {
+        def sample_id = meta?.id ?: '<unknown>'
+        def supplied = (strategy == null || strategy == [] || strategy.toString().trim().isEmpty())
+            ? '<missing>'
+            : "'${strategy}'"
+        error("Unsupported library_strategy ${supplied} for sample '${sample_id}'. Supported values: ${supported.join(', ')}.")
+    }
+    return meta
+}
+
 workflow PATHOGENEPIDEMIOLOGY {
     take:
     ch_samplesheet // channel: samplesheet read in from --input
@@ -44,7 +60,11 @@ workflow PATHOGENEPIDEMIOLOGY {
     def ch_versions = channel.empty()
     def ch_multiqc_files = channel.empty()
 
-    def ch_ont_present = ch_samplesheet
+    def ch_validated_samplesheet = ch_samplesheet.map { meta, reads ->
+        tuple(validateLibraryStrategy(meta), reads)
+    }
+
+    def ch_ont_present = ch_validated_samplesheet
         .filter { meta, _reads -> meta.instrument_platform == 'OXFORD_NANOPORE' }
         .first()
         .map { _meta, _reads -> true }
@@ -76,7 +96,7 @@ workflow PATHOGENEPIDEMIOLOGY {
     // SUBWORKFLOW: Platform-specific read QC and filtering
     //
     PREPROCESS_READS(
-        ch_samplesheet,
+        ch_validated_samplesheet,
         ch_hostfasta,
     )
 
@@ -145,8 +165,8 @@ workflow PATHOGENEPIDEMIOLOGY {
         .map { meta, bam, bai -> [meta, bam, bai] }
 
     def ch_wgs_bam_s = aligned_s.aligned.filter { meta, _bam -> meta.library_strategy == 'WGS' }
-    // Amplicon BAMs — reserved for the bcftools-based caller (not yet wired)
-    def _ch_amplicon_bam_s = aligned_s.aligned.filter { meta, _bam -> meta.library_strategy != 'WGS' }
+    // Amplicon BAMs are reserved for a future amplicon caller.
+    def _ch_amplicon_bam_s = aligned_s.aligned.filter { meta, _bam -> meta.library_strategy == 'AMPLICON' }
 
     def gatk_out = GATK_MOI(
         ch_wgs_bam_s,

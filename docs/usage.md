@@ -197,6 +197,12 @@ Use `--input` to provide a comma-separated samplesheet with a header row.
 | `instrument_platform` | Required. Use `ILLUMINA`, `DNBSEQ` or `OXFORD_NANOPORE`.                                                       |
 | `library_strategy`    | Required. Use `WGS` or `AMPLICON`.                                                                             |
 
+### Supported library strategies
+
+- `WGS`: runs preprocessing, alignment, QC, variant calling (GATK for `ILLUMINA` and `DNBSEQ`, DeepVariant for `OXFORD_NANOPORE`), annotation and phylogeny.
+- `AMPLICON`: runs preprocessing, alignment and QC on `ILLUMINA`, `DNBSEQ` and `OXFORD_NANOPORE`; variant calling is not supported for `AMPLICON` samples on any platform, so they stop after alignment and QC.
+- `library_strategy` is case-sensitive (`WGS` or `AMPLICON`); missing or unsupported values fail before analysis routing.
+
 Include at least one of the `sample`, `sample_accession` and `run_accession` columns. Each row must provide at least one of these identifiers. The first non-empty value in that order sets the sample ID. The CSV parser trims surrounding whitespace and treats blank fields as missing.
 
 Every supplied identifier, even one that does not set the sample ID, must start with an ASCII letter or digit. The remaining characters can be ASCII letters, digits, dots, underscores or hyphens. For example, `A` and `7-sample_01.v2` are valid. Rename identifiers such as `_sample`, `.sample` and `sample/1` before running the pipeline. Use a letter prefix for values the CSV parser reads as numbers or booleans, such as `123` and `true`.
