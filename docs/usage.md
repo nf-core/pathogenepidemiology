@@ -105,8 +105,7 @@ invalid existing auxiliary file paths fail validation. Missing index classes are
 An incomplete BWA-MEM3 set is rebuilt in full, never mixed with supplied sidecars.
 Gzip inputs use auxiliary files named for the **uncompressed** FASTA; `.gz.fai` and
 `.gzi` are not reused. Index/reference identity and binary compatibility are the
-user's responsibility. The competitive ONT index is generated in the task work
-directory; no prebuilt minimap2 or standalone host indexes are used.
+user's responsibility. For ONT alignment, pass a pre-built index via `--minimap2_index /path/to/index.mmi` to skip `FIND_CONCATENATE`, `FALINT` and `MINIMAP2_INDEX`; index/reference identity and `map-ont` binary compatibility are likewise the user's responsibility. Standalone host indexes are not used.
 
 Downloaded references use the pinned nf-core WGET module; gzip decompression
 uses nf-core GUNZIP and indexing uses SAMTOOLS_FAIDX.

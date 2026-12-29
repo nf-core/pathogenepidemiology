@@ -72,7 +72,20 @@ def validateGffContigs(gff, fai) {
     }
 }
 
-// WGET takes metadata, an explicit URL (part of the task cache key), and a suffix.
+def localMinimap2Index(value) {
+    if (!(value instanceof CharSequence) || value.contains('://') || !(value ==~ /.+\.mmi$/)) {
+        error("--minimap2_index must be a single local Minimap2 index file (.mmi).")
+    }
+    def index = file(value, glob: false)
+    if (!index.isFile() || !java.nio.file.Files.isReadable(index)) {
+        error("--minimap2_index must be a readable local file: ${value}")
+    }
+    if (!(index.name ==~ /[A-Za-z0-9_][A-Za-z0-9_.-]*/)) {
+        error("--minimap2_index basename must start with a letter, digit or underscore and contain only letters, digits, dots, underscores and hyphens: ${index.name}")
+    }
+    return index
+}
+
 def referenceUriToTuple(url) {
     def path = file(file(new URI(url.toString()).path).name)
     tuple([id: path.baseName], url, path.extension)
@@ -84,6 +97,7 @@ workflow PREPARE_REFERENCES {
     hosturl
     query_fasta
     host_fasta
+    minimap2_index
     gff
     skip_annotation
     ch_ont_present // emits true once for ONT input, otherwise empty
@@ -92,6 +106,7 @@ workflow PREPARE_REFERENCES {
     // Explicit local files take precedence independently; validate before launching tasks.
     def local_query = query_fasta != null ? localReference(query_fasta, 'query_fasta') : null
     def local_host = host_fasta != null ? localReference(host_fasta, 'host_fasta') : null
+    def local_mmi = minimap2_index != null ? localMinimap2Index(minimap2_index) : null
     def annotation_gff = skip_annotation ? null : localGff(gff, "${projectDir}/assets/PlasmoDB-71_Pfalciparum3D7.gff")
     // Detect existing auxiliary files alongside the supplied reference FASTA.
     def auxiliaryFiles = [:]
@@ -142,23 +157,35 @@ workflow PREPARE_REFERENCES {
         ? queryfasta.map { meta, fasta -> tuple(meta, auxiliaryFiles.dict) }
         : GATK4_CREATESEQUENCEDICTIONARY(queryfasta).dict
     // ONT-only work is gated by raw sample presence, independently of Filtlong.
-    def ont_query = queryfasta.combine(ch_ont_present).map { meta, fasta, _present -> tuple(meta, fasta) }
-    if (host != null) {
-        FIND_CONCATENATE(
-            ont_query.combine(hostfasta).map { _meta, parasite, host_reference -> tuple([id: 'parasite_host'], [parasite, host_reference]) }
-        )
-        FALINT(FIND_CONCATENATE.out.file_out)
-        FALINT.out.error_log.subscribe { meta, log ->
-            error("Invalid ${meta.id} FASTA (FALINT):\n${log.text.trim()}")
-        }
-        ont_reference = FIND_CONCATENATE.out.file_out
-            .join(FALINT.out.success_log, failOnMismatch: false)
-            .map { meta, fasta, _success_log -> tuple(meta, fasta) }
+    if (local_mmi != null) {
+        ch_ont_index = queryfasta
+            .combine(ch_ont_present)
+            .map { meta, _fasta, _present ->
+                if (host != null) {
+                    log.warn("Using --minimap2_index (${local_mmi.name}) with a host reference: assuming the index covers both query and host references; duplicate contig ID check (FALINT) was skipped.")
+                }
+                tuple([id: host != null ? 'parasite_host' : meta.id], local_mmi)
+            }
     }
     else {
-        ont_reference = ont_query
+        def ont_query = queryfasta.combine(ch_ont_present).map { meta, fasta, _present -> tuple(meta, fasta) }
+        if (host != null) {
+            FIND_CONCATENATE(
+                ont_query.combine(hostfasta).map { _meta, parasite, host_reference -> tuple([id: 'parasite_host'], [parasite, host_reference]) }
+            )
+            FALINT(FIND_CONCATENATE.out.file_out)
+            FALINT.out.error_log.subscribe { meta, log ->
+                error("Invalid ${meta.id} FASTA (FALINT):\n${log.text.trim()}")
+            }
+            ont_reference = FIND_CONCATENATE.out.file_out
+                .join(FALINT.out.success_log, failOnMismatch: false)
+                .map { meta, fasta, _success_log -> tuple(meta, fasta) }
+        }
+        else {
+            ont_reference = ont_query
+        }
+        ch_ont_index = MINIMAP2_INDEX(ont_reference).index
     }
-    MINIMAP2_INDEX(ont_reference)
 
     // BWAMEM3_MEM accepts path collections as well as generated index directories.
     // Stage only the exact five auxiliary files, never their parent with unrelated indexes.
@@ -173,5 +200,5 @@ workflow PREPARE_REFERENCES {
     querybwamem3
     hostfasta
     gff = ch_gff
-    ont_index = MINIMAP2_INDEX.out.index.first()
+    ont_index = ch_ont_index.first()
 }

@@ -15,8 +15,9 @@ nextflow_workflow {
                 input[2] = null
                 input[3] = null
                 input[4] = null
-                input[5] = true
-                input[6] = channel.empty()
+                input[5] = null
+                input[6] = true
+                input[7] = channel.empty()
                 """
             }
         }
@@ -57,8 +58,9 @@ nextflow_workflow {
                 input[2] = '${projectDir}/assets/Plasmodium_falciparum.GCA000002765v3.dna.toplevel.fa'
                 input[3] = null
                 input[4] = null
-                input[5] = true
-                input[6] = channel.empty()
+                input[5] = null
+                input[6] = true
+                input[7] = channel.empty()
                 """
             }
         }
@@ -93,8 +95,9 @@ nextflow_workflow {
                 input[2] = '${projectDir}/assets/Plasmodium_falciparum.GCA000002765v3.dna.toplevel.fa.gz'
                 input[3] = '${projectDir}/assets/Plasmodium_falciparum.GCA000002765v3.dna.toplevel.fa'
                 input[4] = null
-                input[5] = true
-                input[6] = channel.empty()
+                input[5] = null
+                input[6] = true
+                input[7] = channel.empty()
                 """
             }
         }
@@ -124,8 +127,9 @@ nextflow_workflow {
                 input[2] = '${projectDir}/assets/Pf3D7_core.bed'
                 input[3] = null
                 input[4] = null
-                input[5] = true
-                input[6] = channel.empty()
+                input[5] = null
+                input[6] = true
+                input[7] = channel.empty()
                 """
             }
         }
@@ -186,9 +190,10 @@ nextflow_workflow {
                     input[1] = null
                     input[2] = "${params.outdir}/fixtures/query.fa"
                     input[3] = null
-                    input[4] = params.test_gff
-                    input[5] = params.skip_annotation
-                    input[6] = channel.empty()
+                    input[4] = null
+                    input[5] = params.test_gff
+                    input[6] = params.skip_annotation
+                    input[7] = channel.empty()
                     '''
                 }
             }
@@ -243,8 +248,9 @@ nextflow_workflow {
                 input[2] = fixtures.resolve('z_parasite.fa').toString()
                 input[3] = fixtures.resolve('a_host.fa').toString()
                 input[4] = null
-                input[5] = true
-                input[6] = channel.of(true)
+                input[5] = null
+                input[6] = true
+                input[7] = channel.of(true)
                 '''
             }
         }
@@ -279,8 +285,9 @@ nextflow_workflow {
                 input[2] = fixtures.resolve('z_parasite.fa').toString()
                 input[3] = fixtures.resolve('a_host.fa').toString()
                 input[4] = null
-                input[5] = true
-                input[6] = channel.of(true)
+                input[5] = null
+                input[6] = true
+                input[7] = channel.of(true)
                 '''
             }
         }
@@ -291,6 +298,229 @@ nextflow_workflow {
             assert error.contains('Duplicate fasta ID found')
             assert workflow.trace.tasks().count { it.name.contains(':FALINT') } == 1
             assert !workflow.trace.tasks().any { it.name.contains(':MINIMAP2_INDEX') }
+        }
+    }
+
+    test("reuses minimap2 index for query-only reference") {
+        tag "ont"
+        options '-stub-run'
+        when {
+            params {
+                def fixtures = new File("$outputDir/fixtures").tap { mkdirs() }
+                new File(fixtures, 'query.fa').text = '>chr1 parasite\nACGTACGT\n'
+                new File(fixtures, 'query.fa.fai').text = 'chr1\t8\t15\t8\t9\n'
+                new File(fixtures, 'query.mmi').text = 'dummy-mmi'
+                outdir = "$outputDir"
+            }
+            workflow {
+                '''
+                def fixtures = file(params.outdir).resolve('fixtures')
+                input[0] = null
+                input[1] = null
+                input[2] = fixtures.resolve('query.fa').toString()
+                input[3] = null
+                input[4] = fixtures.resolve('query.mmi').toString()
+                input[5] = null
+                input[6] = true
+                input[7] = channel.of(true)
+                '''
+            }
+        }
+        then {
+            assert workflow.success
+            assert !workflow.trace.tasks().any { it.name ==~ /.*:(FIND_CONCATENATE|FALINT|MINIMAP2_INDEX)( .*)?/ }
+            assert workflow.out.ont_index.size() == 1
+            def (meta, index) = workflow.out.ont_index[0]
+            assert meta.id == 'query'
+            assert file(index) == file("$outputDir/fixtures/query.mmi")
+            def nextflowLog = new File(new File("$outputDir").parentFile, 'meta/nextflow.log')
+            assert nextflowLog.exists()
+            assert !nextflowLog.text.contains('duplicate contig ID check (FALINT) was skipped')
+        }
+    }
+
+    test("reuses minimap2 index for combined query and host reference") {
+        tag "ont"
+        options '-stub-run'
+        when {
+            params {
+                def fixtures = new File("$outputDir/fixtures").tap { mkdirs() }
+                new File(fixtures, 'z_parasite.fa').text = '>chr1 parasite\nACGTACGT\n'
+                new File(fixtures, 'z_parasite.fa.fai').text = 'chr1\t8\t15\t8\t9\n'
+                new File(fixtures, 'a_host.fa').text = '>host1 host\nTTTTGGGG\n'
+                new File(fixtures, 'parasite_host.mmi').text = 'dummy-mmi'
+                outdir = "$outputDir"
+            }
+            workflow {
+                '''
+                def fixtures = file(params.outdir).resolve('fixtures')
+                input[0] = null
+                input[1] = null
+                input[2] = fixtures.resolve('z_parasite.fa').toString()
+                input[3] = fixtures.resolve('a_host.fa').toString()
+                input[4] = fixtures.resolve('parasite_host.mmi').toString()
+                input[5] = null
+                input[6] = true
+                input[7] = channel.of(true)
+                '''
+            }
+        }
+        then {
+            assert workflow.success
+            assert !workflow.trace.tasks().any { it.name ==~ /.*:(FIND_CONCATENATE|FALINT|MINIMAP2_INDEX)( .*)?/ }
+            assert workflow.out.ont_index.size() == 1
+            def (meta, index) = workflow.out.ont_index[0]
+            assert meta.id == 'parasite_host'
+            assert file(index) == file("$outputDir/fixtures/parasite_host.mmi")
+            def nextflowLog = new File(new File("$outputDir").parentFile, 'meta/nextflow.log')
+            assert nextflowLog.exists()
+            assert nextflowLog.text.contains('duplicate contig ID check (FALINT) was skipped')
+        }
+    }
+
+    test("ignores minimap2 index when no ONT reads are present") {
+        tag "ont"
+        options '-stub-run'
+        when {
+            params {
+                def fixtures = new File("$outputDir/fixtures").tap { mkdirs() }
+                new File(fixtures, 'query.fa').text = '>chr1 parasite\nACGTACGT\n'
+                new File(fixtures, 'query.fa.fai').text = 'chr1\t8\t15\t8\t9\n'
+                new File(fixtures, 'query.mmi').text = 'dummy-mmi'
+                outdir = "$outputDir"
+            }
+            workflow {
+                '''
+                def fixtures = file(params.outdir).resolve('fixtures')
+                input[0] = null
+                input[1] = null
+                input[2] = fixtures.resolve('query.fa').toString()
+                input[3] = null
+                input[4] = fixtures.resolve('query.mmi').toString()
+                input[5] = null
+                input[6] = true
+                input[7] = channel.empty()
+                '''
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.ont_index.isEmpty()
+            assert !workflow.trace.tasks().any { it.name ==~ /.*:(FIND_CONCATENATE|FALINT|MINIMAP2_INDEX)( .*)?/ }
+        }
+    }
+
+    test("rejects non-mmi minimap2 index path before running tasks") {
+        tag "ont"
+        options '-stub-run'
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            workflow {
+                """
+                input[0] = null
+                input[1] = null
+                input[2] = '${projectDir}/assets/Plasmodium_falciparum.GCA000002765v3.dna.toplevel.fa'
+                input[3] = null
+                input[4] = '${projectDir}/assets/Pf3D7_core.bed'
+                input[5] = null
+                input[6] = true
+                input[7] = channel.of(true)
+                """
+            }
+        }
+        then {
+            assert !workflow.success
+            def error = workflow.errorReport ?: (workflow.stdout + workflow.stderr).join('\n')
+            assert error.contains('--minimap2_index must be a single local Minimap2 index file (.mmi).')
+            assert workflow.trace.tasks().isEmpty()
+        }
+    }
+
+    test("rejects missing minimap2 index file before running tasks") {
+        tag "ont"
+        options '-stub-run'
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            workflow {
+                """
+                input[0] = null
+                input[1] = null
+                input[2] = '${projectDir}/assets/Plasmodium_falciparum.GCA000002765v3.dna.toplevel.fa'
+                input[3] = null
+                input[4] = '${outputDir}/missing.mmi'
+                input[5] = null
+                input[6] = true
+                input[7] = channel.of(true)
+                """
+            }
+        }
+        then {
+            assert !workflow.success
+            def error = workflow.errorReport ?: (workflow.stdout + workflow.stderr).join('\n')
+            assert error.contains('--minimap2_index must be a readable local file:')
+            assert workflow.trace.tasks().isEmpty()
+        }
+    }
+
+    test("rejects minimap2 index with unsafe basename before running tasks") {
+        tag "ont"
+        options '-stub-run'
+        when {
+            params {
+                def fixtures = new File("$outputDir/fixtures").tap { mkdirs() }
+                new File(fixtures, 'bad name.mmi').text = 'dummy-mmi'
+                outdir = "$outputDir"
+            }
+            workflow {
+                """
+                input[0] = null
+                input[1] = null
+                input[2] = '${projectDir}/assets/Plasmodium_falciparum.GCA000002765v3.dna.toplevel.fa'
+                input[3] = null
+                input[4] = file(params.outdir).resolve('fixtures/bad name.mmi').toString()
+                input[5] = null
+                input[6] = true
+                input[7] = channel.of(true)
+                """
+            }
+        }
+        then {
+            assert !workflow.success
+            def error = workflow.errorReport ?: (workflow.stdout + workflow.stderr).join('\n')
+            assert error.contains('--minimap2_index basename must start with a letter, digit or underscore')
+            assert workflow.trace.tasks().isEmpty()
+        }
+    }
+
+    test("rejects remote URL minimap2 index before running tasks") {
+        tag "ont"
+        options '-stub-run'
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            workflow {
+                """
+                input[0] = null
+                input[1] = null
+                input[2] = '${projectDir}/assets/Plasmodium_falciparum.GCA000002765v3.dna.toplevel.fa'
+                input[3] = null
+                input[4] = 'https://example.invalid/query.mmi'
+                input[5] = null
+                input[6] = true
+                input[7] = channel.of(true)
+                """
+            }
+        }
+        then {
+            assert !workflow.success
+            def error = workflow.errorReport ?: (workflow.stdout + workflow.stderr).join('\n')
+            assert error.contains('--minimap2_index must be a single local Minimap2 index file (.mmi).')
+            assert workflow.trace.tasks().isEmpty()
         }
     }
 }
