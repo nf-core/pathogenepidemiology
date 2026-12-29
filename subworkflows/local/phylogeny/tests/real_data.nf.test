@@ -8,19 +8,17 @@ nextflow_workflow {
         when {
             workflow {
                 """
-                def data = file("${moduleTestDir}/data/real_multi_contig")
-
-                def vcf = file("${moduleTestDir}/data/real_multi_contig/variants.vcf.gz")
-                def tbi = file("${moduleTestDir}/data/real_multi_contig/variants.vcf.gz.tbi")
-                def fasta = file("${moduleTestDir}/data/real_multi_contig/reference.fasta")
-                def fai = file("${moduleTestDir}/data/real_multi_contig/reference.fasta.fai")
+                def vcf = file("${moduleTestDir}/data/real_multi_contig/variants.vcf.gz", checkIfExists: true)
+                def tbi = file("${moduleTestDir}/data/real_multi_contig/variants.vcf.gz.tbi", checkIfExists: true)
+                def fasta = file("${moduleTestDir}/data/real_multi_contig/reference.fasta", checkIfExists: true)
+                def fai = file("${moduleTestDir}/data/real_multi_contig/reference.fasta.fai", checkIfExists: true)
 
                 input[0] = Channel.of(
                     'sample_a',
                     'sample_b',
                     'sample_c'
                 ).map { id ->
-                    tuple([id: id], vcf, tbi, fasta, [])
+                    tuple([id: id, cohort_id: 'ILLUMINA_WGS', cohort_size: 3], vcf, tbi, fasta, [])
                 }
 
                 input[1] = Channel.of(
@@ -33,20 +31,18 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.success },
+                { assert workflow.trace.tasks().count { it.name.startsWith('PHYLOGENY:MAFFT_ALIGN (') } == 2 },
                 {
-
                     def trees = workflow.out.phylogeny
                     assert trees.size() == 1
+                    assert trees[0][0].id == 'ILLUMINA_WGS'
 
                     def tree = path(trees[0][1])
                     assert tree.exists()
-                    assert tree.text.trim()
-
-                    ['sample_a', 'sample_b', 'sample_c'].each { sample ->
-                        assert tree.text.contains(sample)
-                    }
+                    def leaves = (tree.text =~ /[(,]\s*([^():,;\s]+)\s*:/).collect { it[1] }
+                    assert leaves.sort() == ['sample_a', 'sample_b', 'sample_c']
                 }
-           )
+            )
         }
     }
 }

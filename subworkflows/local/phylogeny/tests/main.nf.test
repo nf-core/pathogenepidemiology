@@ -11,7 +11,7 @@ nextflow_workflow {
                 """
                 input[0] = Channel.of(
                     tuple(
-                        [id: 'test'],
+                        [id: 'test', cohort_id: 'test_cohort', cohort_size: 1],
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test.vcf.gz', checkIfExists: true),
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test.vcf.gz.tbi', checkIfExists: true),
                         file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true),
@@ -37,6 +37,41 @@ nextflow_workflow {
         }
     }
 
+    test("Mixed cohorts: only the cohort with three samples produces a phylogeny") {
+        tag "mixed_cohorts"
+        when {
+            workflow {
+                """
+                def vcf = file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test.vcf.gz', checkIfExists: true)
+                def tbi = file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/vcf/test.vcf.gz.tbi', checkIfExists: true)
+                def fasta = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
+
+                input[0] = Channel.of(
+                    [id: 'sample_a', cohort_id: 'ILLUMINA_WGS', cohort_size: 3],
+                    [id: 'sample_b', cohort_id: 'ILLUMINA_WGS', cohort_size: 3],
+                    [id: 'sample_c', cohort_id: 'ILLUMINA_WGS', cohort_size: 3],
+                    [id: 'sample_d', cohort_id: 'OXFORD_NANOPORE_WGS', cohort_size: 2],
+                    [id: 'sample_e', cohort_id: 'OXFORD_NANOPORE_WGS', cohort_size: 2]
+                ).map { meta -> tuple(meta, vcf, tbi, fasta, []) }
+
+                input[1] = Channel.of(
+                    tuple(
+                        [id: 'reference'],
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta.fai', checkIfExists: true)
+                    )
+                )
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.phylogeny.size() == 1 },
+                { assert workflow.out.phylogeny[0][0].id == 'ILLUMINA_WGS' }
+            )
+        }
+    }
+
     test("Two samples: skip IQ-TREE") {
         when {
             workflow {
@@ -46,7 +81,7 @@ nextflow_workflow {
                 def fasta = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/genome.fasta', checkIfExists: true)
 
                 input[0] = Channel.of('sample_a', 'sample_b').map { id ->
-                    tuple([id: id], vcf, tbi, fasta, [])
+                    tuple([id: id, cohort_id: 'test_cohort', cohort_size: 2], vcf, tbi, fasta, [])
                 }
 
                 input[1] = Channel.of(

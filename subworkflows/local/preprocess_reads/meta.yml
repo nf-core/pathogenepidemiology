@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
 name: preprocess_reads
-description: Run FastQC and two-stage BBDuk on non-ONT reads, and NanoPlot and Filtlong on ONT reads.
+description: Run FastQC on raw and filtered non-ONT reads, two-stage BBDuk, and NanoPlot on raw and Filtlong-filtered ONT reads.
 keywords:
   - nanopore
   - quality control
@@ -25,12 +25,16 @@ output:
       description: "Trimming and filtering logs. Structure: [ val(meta), path(log) ]"
   - bbduk_dropped:
       description: "Reads discarded during filtering. Structure: [ val(meta), path(reads) ]"
-  - fastqc:
-      description: "Non-ONT FastQC ZIP reports. Structure: [ val(meta), path(zip) ]"
+  - fastqc_raw:
+      description: "FastQC ZIP reports for raw non-ONT reads. Structure: [ val(meta), path(zip) ]"
+  - fastqc_filtered:
+      description: "FastQC ZIP reports for non-ONT reads after BBDuk filtering. Structure: [ val(meta), path(zip) ]"
   - ont_reads:
       description: "Length-filtered ONT reads. Structure: [ val(meta), path(reads) ]"
-  - nanoplot:
-      description: "Raw ONT NanoPlot statistics for MultiQC. Structure: [ val(meta), path(txt) ]"
+  - nanoplot_raw:
+      description: "NanoPlot statistics for raw ONT reads. Structure: [ val(meta), path(txt) ]"
+  - nanoplot_filtered:
+      description: "NanoPlot statistics for ONT reads after Filtlong filtering. Structure: [ val(meta), path(txt) ]"
   - filtlong_log:
       description: "ONT Filtlong logs. Structure: [ val(meta), path(log) ]"
 authors: []

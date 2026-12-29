@@ -18,6 +18,10 @@
 
   > Zheng Z, Li S, Su J, Leung AWS, Lam TW, Luo R. Symphonizing pileup and full-alignment for deep learning-based long-read variant calling. Nat Comput Sci. 2022;2:797–803. doi: 10.1038/s43588-022-00387-x.
 
+- [DeepVariant](https://doi.org/10.1038/nbt.4235)
+
+  > Poplin R, Chang PC, Alexander D, et al. A universal SNP and small-indel variant caller using deep neural networks. Nat Biotechnol. 2018;36:983-987. doi: 10.1038/nbt.4235.
+
 - [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)
 
   > Andrews S. FastQC: A Quality Control Tool for High Throughput Sequence Data [Online]. Available at: https://www.bioinformatics.babraham.ac.uk/projects/fastqc/ (2010).

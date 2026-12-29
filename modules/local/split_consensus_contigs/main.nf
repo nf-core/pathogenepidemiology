@@ -1,15 +1,15 @@
 process SPLIT_CONSENSUS_CONTIGS {
 
-    tag 'split_consensus_contigs'
+    tag "${meta.id}"
     label 'process_single'
 
     container 'docker.io/library/python:3.12-bookworm'
 
     input:
-    tuple val(sample_ids), path(fastas, stageAs: 'sample???.fa'), path(reference_fai)
+    tuple val(meta), val(sample_ids), path(fastas, stageAs: 'sample???.fa'), path(reference_fai)
 
     output:
-    path 'contigs/*.fa', arity: '1..*', emit: contigs
+    tuple val(meta), path('contigs/*.fa', arity: '1..*'), emit: contigs
 
     script:
     def sample_ids_json = groovy.json.JsonOutput.toJson(sample_ids)

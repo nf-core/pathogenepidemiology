@@ -1,0 +1,83 @@
+nextflow_workflow {
+    name 'DeepVariant ONT WGS routing'
+    script '../main.nf'
+    workflow 'CALL_VARIANTS_ONT'
+    config './nextflow.config'
+    tag 'ont_deepvariant'
+
+    [false, true].each { singleton ->
+        test(singleton ? 'Gather one prepared shard per ONT WGS sample' : 'Gather shared shards for ONT WGS samples only') {
+            options '-stub-run'
+
+            when {
+                params {
+                    outdir = "$outputDir"
+                }
+                workflow {
+                    """
+                    // The workflow runs in stub mode, so the BAM, BAI and reference
+                    // only need to exist for staging; their contents are never read.
+                    def input_dir = file('${outputDir}') / 'ont-inputs'
+                    input_dir.mkdirs()
+                    def bam = input_dir / 'reads.bam'
+                    bam.text = 'stub'
+                    def bai = input_dir / 'reads.bam.bai'
+                    bai.text = 'stub'
+                    def fasta = input_dir / 'reference.fa'
+                    fasta.text = '>c1\\nAAAAAAAAAAAA\\n>c2\\nAAAA\\n'
+                    def fai = input_dir / 'reference.fa.fai'
+                    fai.text = 'c1\\t12\\t4\\t12\\t13\\nc2\\t4\\t21\\t4\\t5\\n'
+
+                    input[0] = channel.of(
+                        [id: 'ont-a', instrument_platform: 'OXFORD_NANOPORE', library_strategy: 'WGS', chr: 'original', ont_shard: 'preserved'],
+                        [id: 'ont-b', instrument_platform: 'OXFORD_NANOPORE', library_strategy: 'WGS'],
+                        [id: 'ont-panel', instrument_platform: 'OXFORD_NANOPORE', library_strategy: 'AMPLICON'],
+                    ).map { meta -> tuple(meta, bam, bai) }
+                    input[1] = channel.value(tuple([id: 'reference'], fasta))
+                    input[2] = channel.value(tuple([id: 'reference'], fai))
+                    input[3] = channel.fromList(${singleton ? "['c1']" : "['c2', 'c1']"}).map { contig ->
+                        def bed = input_dir / "\${contig}.bed"
+                        bed.text = "\${contig}\\t0\\t4\\n"
+                        tuple([id: contig], bed)
+                    }
+                    """
+                }
+            }
+
+            then {
+                assert workflow.success
+                def ids = ['ont-a', 'ont-b']
+                def tasks = workflow.trace.tasks()
+                def called = tasks*.name.findAll { it.contains(':DEEPVARIANT_RUNDEEPVARIANT (') }
+                def tags = ids.collectMany { id -> (singleton ? ["${id}:c1"] : ["${id}:c1", "${id}:c2"]) }
+                assert called.sort() == tags.collect { "CALL_VARIANTS_ONT:DEEPVARIANT_RUNDEEPVARIANT (${it})" }.sort()
+                assert tasks.count { it.name.contains(':BCFTOOLS_CONCAT_ONT (') } == 2
+                def trace = new File(outputDir.toString(), '../meta/trace.csv').readLines().drop(1)
+                trace.findAll { it.contains(':BCFTOOLS_CONCAT_ONT (') }.each { row ->
+                    def fields = row.split('\t')
+                    def name = fields[3]
+                    def id = name.substring(name.lastIndexOf('(') + 1, name.lastIndexOf(')'))
+                    def hash = fields[1].split('/')
+                    def prefixDir = new File(outputDir.toString(), "../work/${hash[0]}")
+                    def workDir = prefixDir.listFiles().find { it.name.startsWith(hash[1]) }
+                    def contigs = singleton ? ['c1'] : ['c1', 'c2']
+                    def staged = workDir.listFiles().findAll { java.nio.file.Files.isSymbolicLink(it.toPath()) }*.name.sort()
+                    assert staged == contigs.collectMany { contig ->
+                        ["${id}.${contig}.vcf.gz", "${id}.${contig}.vcf.gz.tbi"]
+                    }.sort()
+                }
+                assert workflow.out.variants.collect { meta, vcf, index ->
+                    def expected = [id: meta.id, instrument_platform: 'OXFORD_NANOPORE', library_strategy: 'WGS']
+                    if (meta.id == 'ont-a') expected += [ont_shard: 'preserved']
+                    assert meta == expected
+                    assert path(vcf).fileName.toString() == "${meta.id}.vcf.gz"
+                    assert path(index).fileName.toString() == "${meta.id}.vcf.gz.csi"
+                    meta.id
+                }.sort() == ids
+                assert new File(outputDir.toString(), 'deepvariant').list()?.sort() == ids.collectMany { id ->
+                    ["${id}.vcf.gz", "${id}.vcf.gz.csi"]
+                }
+            }
+        }
+    }
+}

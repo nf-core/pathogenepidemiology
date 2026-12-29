@@ -23,7 +23,7 @@ components:
   - bcftools/concat
 input:
   - ch_aligned_s:
-      description: "Aligned short-read BAMs per sample. Structure: [ val(meta), path(bam) ]"
+      description: "Aligned short-read BAMs per sample. Metadata includes instrument_platform and library_strategy. Structure: [ val(meta), path(bam) ]"
   - ch_queryfasta:
       description: "Reference FASTA, shared by every sample. Structure: [ val(meta), path(fasta) ]"
   - ch_queryfai:
@@ -40,7 +40,7 @@ input:
       description: "Per-contig interval files used to scatter HaplotypeCaller and group GVCFs for GenomicsDBImport. Structure: [ val(meta), path(interval) ]"
 output:
   - varcalls_s:
-      description: "Concatenated cohort VCF with index, recalibrated where the raw VCF passed the size gate. Structure: [ val(meta), path(vcf), path(tbi) ]"
+      description: "Concatenated VCF and index per platform and library strategy, recalibrated where the raw VCF passed the size gate. Metadata includes instrument_platform and library_strategy. Structure: [ val(meta), path(vcf), path(tbi) ]"
   - insert_size_metrics:
       description: "Picard insert-size metrics per sample. Structure: [ val(meta), path(metrics) ]"
   - mosdepth_summary:

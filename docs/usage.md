@@ -12,9 +12,9 @@
 
 Samples with `instrument_platform` set to `OXFORD_NANOPORE` use the long-read
 branch of `PREPROCESS_READS`. Provide one gzipped FASTQ in `fastq_1` and leave
-`fastq_2` empty. NanoPlot summarises raw reads and Filtlong independently
-removes reads shorter than 100 bases (`--min_length 100`). No quality threshold, target base count or
-retention percentage is applied by default. This step does not trim adapters;
+`fastq_2` empty. Filtlong removes reads shorter than 100 bases (`--min_length 100`).
+NanoPlot summarises reads before and after filtering. Filtlong applies no
+quality threshold, target base count or retention percentage by default. Filtlong does not trim adapters;
 use adapter-trimmed input if needed. BBDuk does not run on the ONT branch.
 With `--host_fasta` or `--hosturl`, `PREPARE_REFERENCES` concatenates the original parasite and host FASTAs
 without rewriting contig IDs, descriptions or sequences, and validates the
@@ -39,9 +39,15 @@ and is passed unchanged to SAMtools. An overlapping
 alignment is retained untrimmed; off-core and host alignments are excluded.
 There is no MAPQ cutoff.
 This is an alignment-based selection, not a guarantee that retained reads
-contain no host sequence. No host-depleted FASTQ or ONT variant calls are produced.
+contain no host sequence. The pipeline does not produce host-depleted FASTQ.
 
-For `ILLUMINA` and `DNBSEQ`, the pipeline runs FastQC and invokes the local
+### ONT variant calling
+
+DeepVariant runs automatically on `OXFORD_NANOPORE` samples with `library_strategy` set to `WGS`. It uses the diploid `ONT_R104` model for R10.4 reads and requires a container profile with the DeepVariant image. Conda does not support this module. Variant calling is not supported for `AMPLICON` samples, which stop after alignment and QC.
+
+For phylogeny, the pipeline uses the indexed BCF for each sample's platform and library strategy cohort. `bcftools consensus --sample` selects each sample's genotypes without depth or interval masking. Positions without a called variant retain the reference sequence.
+
+For `ILLUMINA` and `DNBSEQ`, the pipeline runs FastQC on raw and filtered reads and invokes the local
 `bbduk_custom` module twice under
 distinct aliases, creating two BBDuk tasks per sample: `BBDUK_TRIM` trims against
 `assets/adapters.fa` only (`ktrim=r`), then `BBDUK_FILTER` filters against
@@ -53,6 +59,11 @@ two-stage filtering command (`ktrim=f k=23 prealloc=t qhdist=1 speed=2 -da`),
 this changes k-mer length and matching/search settings and removes `prealloc=t`
 and `-da`. The stage split and these filtering parameter changes are distinct
 changes; read retention alone does not establish filtering specificity.
+
+FastQC and NanoPlot distinguish raw and filtered reports with the prefixes
+`<sample_id>_raw` and `<sample_id>_filtered`. MultiQC includes both stages. NanoPlot publishes
+reports under `nanoplot/<sample_id>/raw/` and `nanoplot/<sample_id>/filtered/`.
+MultiQC filename cleaning and custom renaming settings can affect displayed labels.
 
 The `PREPROCESS_READS` subworkflow branches by instrument platform and emits
 separate filtered FASTQ streams for ONT and non-ONT samples. The main
@@ -68,6 +79,9 @@ to supply local references. Each supplied file independently skips its
 corresponding `queryurl` or `hosturl` download; omitting either file retains
 that URL's configured default. Make sure the configured host is correct
 for your samples.
+
+`--fasta` and the FASTA selected by `--genome` do not select the query reference.
+Use `--query_fasta` or `--queryurl` instead.
 
 Each parameter accepts one existing file with extension `.fa`, `.fasta` or
 `.fna`, optionally compressed with gzip (`.gz`). Local file basenames must start
@@ -91,8 +105,7 @@ invalid existing auxiliary file paths fail validation. Missing index classes are
 An incomplete BWA-MEM3 set is rebuilt in full, never mixed with supplied sidecars.
 Gzip inputs use auxiliary files named for the **uncompressed** FASTA; `.gz.fai` and
 `.gzi` are not reused. Index/reference identity and binary compatibility are the
-user's responsibility. The competitive ONT index is generated in the task work
-directory; no prebuilt minimap2 or standalone host indexes are used.
+user's responsibility. For ONT alignment, pass a pre-built index via `--minimap2_index /path/to/index.mmi` to skip `FIND_CONCATENATE`, `FALINT` and `MINIMAP2_INDEX`; index/reference identity and `map-ont` binary compatibility are likewise the user's responsibility. Standalone host indexes are not used.
 
 Downloaded references use the pinned nf-core WGET module; gzip decompression
 uses nf-core GUNZIP and indexing uses SAMTOOLS_FAIDX.
@@ -144,8 +157,10 @@ Mitochondrial coding consequences can therefore be incorrect; assess them
 separately with a method that uses the appropriate genetic code. fastVEP
 requires an amd64 (x86-64) runtime with the provided environments. It annotates an uncompressed VCF before conversion
 back to BCF.
+The pipeline keeps platform and library strategy cohorts separate for annotation and phylogeny. bcftools merges ONT sample VCFs within the ONT cohort. The merge does not jointly genotype the samples or infer reference genotypes at sites absent from an input. Short-read cohort BCFs pass through unchanged.
+
 Annotation runs after variant calling and writes
-`<outdir>/annotation/cohort.annotated.bcf.gz` with its `.csi` index.
+`<outdir>/annotation/<platform>_<strategy>.annotated.bcf.gz` with its `.csi` index for each cohort.
 
 ### Intervals
 
@@ -153,8 +168,7 @@ Use the optional `--intervals` parameter to select a BED for ONT and short-read
 core filtering, short-read coverage and variant calling. If neither the
 command line nor the active configuration sets `intervals`, the pipeline uses
 `assets/Pf3D7_core.bed`, not the whole reference. For a different query
-reference, provide a matching BED. The same BED is split by contig for
-variant-calling scatter.
+reference, provide a matching BED. GATK splits the BED by contig for both WGS calling tracks.
 
 ```bash
 nextflow run main.nf --intervals /path/selected.bed

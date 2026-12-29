@@ -14,10 +14,10 @@ components:
   - iqtree
 input:
   - ch_consensus_input:
-      description: "Variant calls, index, reference and optional mask. Structure: [ val(meta), path(vcf), path(tbi), path(fasta), path(mask) ]"
+      description: "Variant calls, index, reference and optional mask. The optional meta.cohort_id groups samples, defaulting to cohort. Structure: [ val(meta), path(vcf), path(tbi), path(fasta), path(mask) ]"
   - ch_reference_fai:
       description: "Reference FASTA index used to split and concatenate contig alignments in reference order."
 output:
   - phylogeny:
-      description: "IQ-TREE tree files for the cohort alignment. Structure: [ val(meta), path(treefile) ]"
+      description: "IQ-TREE tree files for each cohort with at least three samples. The meta.id field identifies the cohort. Structure: [ val(meta), path(treefile) ]"
 authors: []

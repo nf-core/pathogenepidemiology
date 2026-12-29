@@ -10,12 +10,12 @@ The directories listed below will be created in the results directory after the 
 
 In the GATK subworkflow, chromosome VCFs larger than 8000 bytes pass through VQSR.
 VCFs of 8000 bytes or smaller bypass VQSR and contribute **unrecalibrated calls**
-to the cohort alongside completed VQSR outputs; small chromosomes are not dropped.
+to their platform and library strategy cohort alongside completed VQSR outputs; small chromosomes are not dropped.
 VCFs remain paired with their indexes. Each contig has one calling BED and one
-cohort VCF: `chr1.vcf.gz` (or `chr1.snp.recal.vcf.gz` after VQSR).
-Per-sample GVCFs are named `sample.chr1.g.vcf.gz`; the final cohort name is unchanged.
+VCF per cohort: `<platform>_<strategy>__chr1.vcf.gz` (or `<platform>_<strategy>__chr1.snp.recal.vcf.gz` after VQSR).
+Per-sample GVCFs are named `sample.chr1.g.vcf.gz`.
 Duplicate contigs across interval files cause a workflow error before conversion.
-`GATK_MOI` collects the indexed VQSR and bypass outputs directly into one cohort.
+`GATK_MOI` collects indexed VQSR and bypass outputs separately for each platform and library strategy cohort.
 The nf-core `BCFTOOLS_CONCAT` wrapper sorts input VCF filenames lexicographically
 (`chr1`, `chr10`, `chr2`) before invoking `bcftools concat`; the executable does
 not perform this sorting. The pipeline assumes this filename order is the intended
@@ -26,11 +26,13 @@ and index filenames are retained without numbered staging aliases.
 
 The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes data using the following steps:
 
-- [FastQC](#fastqc) - Raw read QC for non-ONT samples
-- [NanoPlot and Filtlong](#nanoplot-and-filtlong) - ONT raw read QC and length filtering
+- [FastQC](#fastqc) - Raw and filtered read QC for non-ONT samples
+- [NanoPlot and Filtlong](#nanoplot-and-filtlong) - ONT read QC and length filtering
 - [BBDuk](#bbduk) - Non-ONT adapter trimming and contaminant filtering
 - [ONT alignment](#ont-alignment) - Competitive mapping and selection of primary parasite alignments
+- [ONT variant calling](#ont-variant-calling) - Per-sample DeepVariant calls for ONT WGS
 - [Variant annotation](#variant-annotation) - bcftools csq or fastVEP consequence annotation of the cohort BCF
+- [Phylogeny](#phylogeny) - IQ-TREE phylogenetic inference per cohort
 - [MultiQC](#multiqc) - Aggregate report describing results and QC from the whole pipeline
 - [Pipeline information](#pipeline-information) - Report metrics generated during the workflow execution
 
@@ -46,6 +48,10 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 </details>
 
 [FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) gives general quality metrics about your sequenced reads. It provides information about the quality score distribution across your reads, per base sequence content (%A/T/G/C), adapter contamination and overrepresented sequences. For further reading and documentation see the [FastQC help pages](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/).
+
+FastQC runs on raw reads and on reads after BBDuk filtering. Report filenames
+use `<sample_id>_raw` and `<sample_id>_filtered` prefixes, with mate numbers
+appended for paired-end reads. MultiQC includes both stages.
 
 ### BBDuk
 
@@ -67,12 +73,12 @@ filtering rejects only. Trimming rejects are still published separately in `trim
 
 ### NanoPlot and Filtlong
 
-- `nanoplot/<sample_id>/`: Sample-prefixed NanoPlot reports, plots and
-  `*NanoStats.txt` from raw ONT reads. MultiQC includes these raw-read statistics.
-  MultiQC uses the resolved sample ID to join NanoStats and ONT SAMtools metrics,
-  subject to MultiQC's filename cleaning. IDs containing recognised filename
-  tokens and custom sample-renaming or filename-cleaning settings can affect
-  the displayed names and joins.
+- `nanoplot/<sample_id>/raw/`: NanoPlot reports, plots and `*NanoStats.txt`
+  from raw ONT reads, prefixed with `<sample_id>_raw_`.
+- `nanoplot/<sample_id>/filtered/`: NanoPlot outputs from Filtlong-filtered
+  reads, prefixed with `<sample_id>_filtered_`.
+  MultiQC includes statistics for both stages. Sample names are subject to
+  MultiQC's filename cleaning and any custom renaming settings.
 - `filtlong/`: `<sample_id>.filtlong.fastq.gz` and
   `<sample_id>.filtlong.log`. The length-filtered FASTQ is the input to
   competitive alignment and has not been filtered against a host reference.
@@ -99,14 +105,27 @@ be published by process configuration.
 parasite and host FASTAs by staged basename, so the combined reference may place
 host records before parasite records.
 
+### ONT variant calling
+
+- `deepvariant/<sample_id>.vcf.gz`: DeepVariant calls from the prepared calling intervals. The pipeline gathers sharded calls using the filename ordering applied by the bcftools concat wrapper. This order may differ from the contig order in the query reference index.
+- `deepvariant/<sample_id>.vcf.gz.csi`: Index for the sample VCF.
+- `varcalls/cohort.wgs.ont.deepvariant.bcf.gz`: merged ONT cohort calls with AC, AN and AF tags.
+- `varcalls/cohort.wgs.ont.deepvariant.bcf.gz.csi`: Index for the ONT cohort BCF.
+- `varcalls/cohort.amplicon.ont.deepvariant.bcf.gz`: merged ONT amplicon cohort calls with AC, AN and AF tags.
+- `varcalls/cohort.amplicon.ont.deepvariant.bcf.gz.csi`: Index for the ONT amplicon cohort BCF.
+
+Cohort outputs use lowercase `cohort.<library_strategy>.<platform>.<caller>`
+prefixes. For example, the Illumina WGS HaplotypeCaller cohort is
+`cohort.wgs.illumina.haplotypecaller`.
+
 ### Variant annotation
 
 <details markdown="1">
 <summary>Output files</summary>
 
 - `annotation/`
-  - `cohort.annotated.bcf.gz`: final cohort BCF annotated with `bcftools csq` (default) or fastVEP.
-  - `cohort.annotated.bcf.gz.csi`: index for the annotated BCF.
+  - `cohort.<library_strategy>.<platform>.<caller>.annotated.bcf.gz`: cohort BCF annotated with `bcftools csq` (default) or fastVEP.
+  - `cohort.<library_strategy>.<platform>.<caller>.annotated.bcf.gz.csi`: index for the annotated BCF.
 
 </details>
 
@@ -116,6 +135,14 @@ in the query FASTA index.
 Set `--annotator fastvep` to use fastVEP with `--everything`; otherwise
 `bcftools csq` annotates each BCF record independently and writes the `BCSQ`
 field.
+
+### Phylogeny
+
+- `split/<cohort_id>/contigs/<cohort_id>.contig_<number>.fa`: per-contig consensus sequences.
+- `mafft/<cohort_id>/<cohort_id>.contig_<number>.fas`: per-contig alignments.
+- `iqtree/<cohort_id>/`: IQ-TREE outputs for each cohort, including the tree,
+  report and log. The directory also contains `<cohort_id>.GTRPMIX.nex` when generated.
+  For example, ONT WGS outputs are in `iqtree/cohort.wgs.ont.deepvariant/`.
 
 ### MultiQC
 
