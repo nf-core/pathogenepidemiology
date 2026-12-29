@@ -30,10 +30,12 @@ nextflow_process {
                 def header = path(fa).readLines().find { line -> line.startsWith('>') }
                 [ (meta.id): header ]
             }
+            def filenames = process.out.fasta.collect { meta, fa -> file(fa).name }
             assertAll(
                 { assert process.success },
                 { assert bases == [sample_a: 'GN', sample_b: 'AT'] },
-                { assert headers.every { id, header -> header.startsWith(">MT192765.1 ") } }
+                { assert filenames.sort() == ['sample_a.fa', 'sample_b.fa'] },
+                { assert headers.every { id, header -> header.startsWith(">${id}_MT192765.1") } }
             )
         }
     }
