@@ -47,6 +47,14 @@ def validateLibraryStrategy(meta) {
     return meta
 }
 
+def isWgsSample(meta) {
+    return meta?.library_strategy == 'WGS'
+}
+
+def isAmpliconSample(meta) {
+    return meta?.library_strategy == 'AMPLICON'
+}
+
 workflow PATHOGENEPIDEMIOLOGY {
     take:
     ch_samplesheet // channel: samplesheet read in from --input
@@ -164,9 +172,9 @@ workflow PATHOGENEPIDEMIOLOGY {
         .join(aligned_s.index, by: 0)
         .map { meta, bam, bai -> [meta, bam, bai] }
 
-    def ch_wgs_bam_s = aligned_s.aligned.filter { meta, _bam -> meta.library_strategy == 'WGS' }
-    // Amplicon BAMs are reserved for a future amplicon caller.
-    def _ch_amplicon_bam_s = aligned_s.aligned.filter { meta, _bam -> meta.library_strategy == 'AMPLICON' }
+    def ch_wgs_bam_s = aligned_s.aligned.filter { meta, _bam -> isWgsSample(meta) }
+    // Amplicon BAMs are reserved for a future amplicon caller (not yet wired).
+    def _ch_amplicon_bam_s = aligned_s.aligned.filter { meta, _bam -> isAmpliconSample(meta) }
 
     def gatk_out = GATK_MOI(
         ch_wgs_bam_s,

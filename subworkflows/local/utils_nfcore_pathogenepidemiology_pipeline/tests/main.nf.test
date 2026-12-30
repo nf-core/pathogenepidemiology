@@ -320,6 +320,37 @@ nextflow_workflow {
         }
     }
 
+    test('reject a mixed-validity samplesheet with one valid and one invalid library_strategy') {
+        when {
+            workflow {
+                """
+                def reads = file('${outputDir}/reads.fq.gz')
+                reads.text = ''
+                def sheet = file('${outputDir}/mixed_strategy.csv')
+                sheet.text = [
+                    'run_accession,fastq_1,fastq_2,instrument_platform,library_strategy',
+                    "valid_wgs,\${reads},,ILLUMINA,WGS",
+                    "invalid_rna,\${reads},,ILLUMINA,RNA_SEQ",
+                ].join('\\n') + '\\n'
+                input[0] = false
+                input[1] = false
+                input[2] = true
+                input[3] = []
+                input[4] = '${outputDir}'
+                input[5] = sheet.toString()
+                input[6] = false
+                input[7] = false
+                input[8] = false
+                """
+            }
+        }
+        then {
+            assert !workflow.success
+            def output = (workflow.stdout + workflow.stderr).join('\n')
+            assert output.contains("Entry 2: Error for field 'library_strategy' (RNA_SEQ): Expected any of [WGS, AMPLICON]")
+        }
+    }
+
     test('reject missing routing columns') {
         when {
             workflow {

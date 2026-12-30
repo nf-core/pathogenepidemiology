@@ -18,7 +18,7 @@ Initial release of nf-core/pathogenepidemiology, created with the [nf-core](http
 
 ### `Fixed`
 
-- Validate `library_strategy` values before analysis routing in `PATHOGENEPIDEMIOLOGY` and route `AMPLICON` BAMs explicitly instead of matching every non-`WGS` sample. ([#58](https://github.com/nf-core/pathogenepidemiology/issues/58), [@tranphuongminh2346](https://github.com/tranphuongminh2346))
+- Guard `PATHOGENEPIDEMIOLOGY` against missing or unsupported `library_strategy` values before analysis routing (complementing samplesheet schema validation at initialisation) and route `AMPLICON` BAMs explicitly instead of matching every non-`WGS` sample. ([#58](https://github.com/nf-core/pathogenepidemiology/issues/58), [@tranphuongminh2346](https://github.com/tranphuongminh2346))
 - Publish the final ONT cohort BCF and index in `varcalls/`. Use `cohort.<library_strategy>.<platform>.<caller>` names for cohort outputs across sequencing platforms. ([#101](https://github.com/nf-core/pathogenepidemiology/pull/101), [@vmduarut](https://github.com/vmduarut))
 
 ### `Dependencies`

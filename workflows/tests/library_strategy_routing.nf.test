@@ -1,0 +1,89 @@
+nextflow_workflow {
+
+    name "Test Workflow PATHOGENEPIDEMIOLOGY - library_strategy validation and routing"
+    script "../pathogenepidemiology.nf"
+    workflow "PATHOGENEPIDEMIOLOGY"
+
+    test("rejects mixed-validity input with one valid and one invalid strategy") {
+        options "-stub"
+        when {
+            params {
+                query_fasta     = "${outputDir}/ref.fa"
+                hosturl         = null
+                host_fasta      = null
+                intervals       = "${outputDir}/core.bed"
+                skip_annotation = true
+                skip_phylogeny  = true
+                outdir          = "$outputDir"
+            }
+            workflow {
+                """
+                def out = file("${outputDir}")
+                out.mkdirs()
+                def ref = file("${outputDir}/ref.fa")
+                ref.text = ">chr1\\nACGTACGT\\n"
+                file("${outputDir}/ref.fa.fai").text = "chr1\\t8\\t6\\t8\\t9\\n"
+                file("${outputDir}/ref.dict").text = "@HD\\tVN:1.6\\n@SQ\\tSN:chr1\\tLN:8\\n"
+                ['0123', 'amb', 'ann', 'bwt.2bit.64', 'pac'].each { ext ->
+                    file("${outputDir}/ref.fa.\${ext}").text = ''
+                }
+                def bed = file("${outputDir}/core.bed")
+                bed.text = "chr1\\t0\\t8\\n"
+                def r1 = file("${outputDir}/r1.fastq.gz")
+                def r2 = file("${outputDir}/r2.fastq.gz")
+                r1.text = ''
+                r2.text = ''
+
+                input[0] = Channel.of(
+                    [[id: 'valid_wgs', instrument_platform: 'ILLUMINA', library_strategy: 'WGS', single_end: false], [r1, r2]],
+                    [[id: 'invalid_rna', instrument_platform: 'ILLUMINA', library_strategy: 'RNA_SEQ', single_end: false], [r1, r2]],
+                )
+                input[1] = null
+                input[2] = null
+                input[3] = null
+                input[4] = "${outputDir}"
+                """
+            }
+        }
+        then {
+            assert !workflow.success
+            def logFile = new File(new File("$outputDir").parentFile, 'meta/nextflow.log')
+            def output = ((workflow.stdout + workflow.stderr).join('\n')) + '\n' + (logFile.exists() ? logFile.text : '')
+            assert output.contains("Unsupported library_strategy 'RNA_SEQ' for sample 'invalid_rna'. Supported values: WGS, AMPLICON.")
+        }
+    }
+
+    test("routes AMPLICON sample through alignment and QC without scheduling GATK_MOI") {
+        when {
+            params {
+                skip_annotation = true
+                skip_phylogeny  = true
+                outdir          = "$outputDir"
+            }
+            workflow {
+                """
+                input[0] = Channel.of([
+                    [id: 'amp_sample', instrument_platform: 'ILLUMINA', library_strategy: 'AMPLICON', single_end: false],
+                    [
+                        file('https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file('https://raw.githubusercontent.com/nf-core/test-datasets/modules/data/genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true),
+                    ],
+                ])
+                input[1] = null
+                input[2] = null
+                input[3] = null
+                input[4] = "${outputDir}"
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            def succeeded = workflow.trace.succeeded().collect { task -> task.name }
+            def allTasks = workflow.trace.tasks().collect { task -> task.name }
+            assert succeeded.any { name -> name.contains('BWAMEM3_MEM') }
+            assert succeeded.any { name -> name.contains('SAMTOOLS_STATS_BM3') }
+            assert !allTasks.any { name -> name.contains('GATK_MOI') }
+            assert !allTasks.any { name -> name.contains('CALL_VARIANTS_ONT') }
+        }
+    }
+}
