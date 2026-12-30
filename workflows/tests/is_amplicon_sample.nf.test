@@ -1,0 +1,62 @@
+nextflow_function {
+
+    name "Test function isAmpliconSample"
+    script "../pathogenepidemiology.nf"
+    function "isAmpliconSample"
+
+    test("returns true for AMPLICON") {
+        when {
+            function {
+                """
+                input[0] = [id: 'sample_amp', library_strategy: 'AMPLICON']
+                """
+            }
+        }
+        then {
+            assert function.success
+            assert function.result == true
+        }
+    }
+
+    test("returns false for WGS") {
+        when {
+            function {
+                """
+                input[0] = [id: 'sample_wgs', library_strategy: 'WGS']
+                """
+            }
+        }
+        then {
+            assert function.success
+            assert function.result == false
+        }
+    }
+
+    test("returns false for unsupported strategy RNA_SEQ") {
+        when {
+            function {
+                """
+                input[0] = [id: 'sample_rna', library_strategy: 'RNA_SEQ']
+                """
+            }
+        }
+        then {
+            assert function.success
+            assert function.result == false
+        }
+    }
+
+    test("returns false for missing strategy") {
+        when {
+            function {
+                """
+                input[0] = [id: 'sample_missing', library_strategy: null]
+                """
+            }
+        }
+        then {
+            assert function.success
+            assert function.result == false
+        }
+    }
+}
