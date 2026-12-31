@@ -6,7 +6,9 @@ multiqc/multiqc_data/multiqc_data.json
 multiqc/multiqc_data/multiqc_sources.txt
 multiqc/multiqc_data/multiqc_software_versions.txt
 multiqc/multiqc_data/llms-full.txt
-multiqc/multiqc_plots/{svg,pdf,png}/*.{svg,pdf,png}
+multiqc/multiqc_plots/svg/*.svg
+multiqc/multiqc_plots/pdf/*.pdf
+multiqc/multiqc_plots/png/*.png
 multiqc/multiqc_report.html
 fastqc/*_fastqc.{html,zip}
 pipeline_info/*.{html,json,txt,yml}
@@ -35,3 +37,11 @@ annotation/cohort.wgs.illumina.haplotypecaller.annotated.bcf.gz.csi
 # Volatile: DP-histogram sections redraw with duplicate-flag order — core variant counts stay gated
 bcftools/cohort.wgs.illumina.haplotypecaller.bcftools_stats.txt
 multiqc/multiqc_data/bcftools_stats_variant_depths.txt
+
+# Volatile binary output: normalized VCFs and CSI files are checked separately
+varcalls/DNBSEQ_WGS_norm.vcf.gz
+varcalls/DNBSEQ_WGS_norm.vcf.gz.csi
+varcalls/ILLUMINA_WGS_norm.vcf.gz
+varcalls/ILLUMINA_WGS_norm.vcf.gz.csi
+varcalls/*_norm.vcf.gz
+varcalls/*_norm.vcf.gz.csi

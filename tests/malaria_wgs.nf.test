@@ -30,7 +30,7 @@ nextflow_pipeline {
                 params.outdir,
                 relative: true,
                 includeDir: true,
-                ignore: ['pipeline_info/*.{html,json,txt}', 'genomicsdb', 'genomicsdb/**']
+                ignore: ['pipeline_info/*.{html,json,txt}', 'genomicsdb', 'genomicsdb/**', 'multiqc/multiqc_plots/{svg,pdf,png}/*.{svg,pdf,png}']
             )
             def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
 

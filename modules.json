@@ -30,6 +30,12 @@
                         "git_sha": "b489eb2587cb508cc9eef65c53f04f7419b5f6d9",
                         "installed_by": ["modules"]
                     },
+                    "bcftools/norm": {
+                        "branch": "master",
+                        "git_sha": "6c0344510a1f5ca831e5806134d839c1c3380d48",
+                        "installed_by": ["modules"],
+                        "patch": "modules/nf-core/bcftools/norm/bcftools-norm.diff"
+                    },
                     "bcftools/pluginfilltags": {
                         "branch": "master",
                         "git_sha": "b489eb2587cb508cc9eef65c53f04f7419b5f6d9",

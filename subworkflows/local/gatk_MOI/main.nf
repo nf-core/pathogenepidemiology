@@ -12,6 +12,7 @@ include { GATK4_HAPLOTYPECALLER } from '../../../modules/nf-core/gatk4/haplotype
 include { GATK4_GENOMICSDBIMPORT } from '../../../modules/nf-core/gatk4/genomicsdbimport/main'
 include { GATK4_GENOTYPEGVCFS } from '../../../modules/nf-core/gatk4/genotypegvcfs/main'
 include { BCFTOOLS_CONCAT } from '../../../modules/nf-core/bcftools/concat/main'
+include { BCFTOOLS_NORM } from '../../../modules/nf-core/bcftools/norm/main'
 include {
     GATK4_VARIANTRECALIBRATOR as GATK4_VARRECAL_INDELS
 } from '../../../modules/nf-core/gatk4/variantrecalibrator/main'
@@ -186,7 +187,12 @@ workflow GATK_MOI {
     // The nf-core wrapper sorts the original VCF filenames lexicographically.
     BCFTOOLS_CONCAT(ch_cohort)
 
-    varcalls_s = BCFTOOLS_CONCAT.out.vcf.join(BCFTOOLS_CONCAT.out.index, by: 0)
+    ch_concat_vcf_with_index = BCFTOOLS_CONCAT.out.vcf
+        .join(BCFTOOLS_CONCAT.out.index, by: 0)
+
+    BCFTOOLS_NORM(ch_concat_vcf_with_index, ch_queryfasta)
+
+    varcalls_s = BCFTOOLS_NORM.out.vcf.join(BCFTOOLS_NORM.out.index, by: 0)
 
     emit:
     varcalls_s = varcalls_s
