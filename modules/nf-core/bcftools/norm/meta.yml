@@ -1,5 +1,5 @@
 name: bcftools_norm
-description: Normalize VCF or BCF file
+description: Normalize VCF file
 keywords:
   - normalize
   - norm
@@ -8,7 +8,7 @@ keywords:
 tools:
   - bcftools:
       description: |
-        Normalize VCF and BCF files.
+        Normalize VCF files.
       homepage: http://samtools.github.io/bcftools/bcftools.html
       documentation: http://www.htslib.org/doc/bcftools.html
       doi: 10.1093/gigascience/giab008
@@ -31,13 +31,13 @@ input:
         description: |
           The vcf file to be normalized
           e.g. 'file1.vcf'
-        pattern: "*.{vcf,vcf.gz,bcf,bcf.gz}"
+        pattern: "*.{vcf,vcf.gz}"
         ontologies: []
     - tbi:
         type: file
         description: |
-          An optional TBI or CSI index of the VCF or BCF file
-        pattern: "*.{vcf.gz,bcf.gz}.{tbi,csi}"
+          An optional index of the VCF file (for when the VCF is compressed)
+        pattern: "*.vcf.gz.tbi"
         ontologies: []
   - - meta2:
         type: map
@@ -69,7 +69,7 @@ output:
             e.g. [ id:'test', single_end:false ]
       - "*.{tbi,csi}":
           type: file
-          description: VCF or BCF file index
+          description: VCF file index
           pattern: "*.{tbi,csi}"
   versions_bcftools:
     - - ${task.process}:
