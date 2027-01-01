@@ -28,9 +28,11 @@ process UNTAR {
     """
     mkdir ${prefix}
 
-    ## Ensures --strip-components only applied when top level of tar contents is a directory
-    ## If just files or multiple directories, place all in prefix
-    if [[ \$(tar -taf ${archive} | grep -o -P "^.*?\\/" | uniq | wc -l) -eq 1 ]]; then
+    ## Strip the leading directory only when every entry lives under the same one.
+    ## A single root-level file next to a directory gives one distinct prefix too, and
+    ## stripping then drops that file without an error.
+    first=\$(tar -taf ${archive} | head -1 | cut -d/ -f1)
+    if [[ -n "\$first" ]] && tar -taf ${archive} | awk -v p="\$first/" 'index(\$0,p)!=1{exit 1}'; then
         tar \\
             -C ${prefix} --strip-components 1 \\
             -xavf \\
